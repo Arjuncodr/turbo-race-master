@@ -11,7 +11,7 @@
 body{margin:0;min-height:100vh;background:#101820;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 button,select{font:inherit;color:#fff;background:#263b4a;border:1px solid #718594;border-radius:9px;padding:10px}
 button{cursor:pointer}button:hover{filter:brightness(1.15)}button:focus-visible,select:focus-visible{outline:3px solid #a5f4d9;outline-offset:2px}
-main{max-width:1120px;margin:auto;padding:18px}
+main{max-width:1440px;margin:auto;padding:clamp(10px,1.5vw,22px)}
 .menu{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;padding:clamp(16px,3vw,30px);background:#14202b;box-shadow:0 20px 70px #0008}
 .menu:before{content:"";position:absolute;inset:-65%;z-index:-2;background:repeating-conic-gradient(from 15deg,#ed303b 0deg 88deg,#f4d13e 88deg 178deg,#287ce8 178deg 268deg,#32bd70 268deg 358deg);animation:spin 32s linear infinite;filter:saturate(1.25)}
 .menu:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,#10182066,#101820e8 78%)}
@@ -47,7 +47,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
   <div class="grid">
     <label class="panel">Players<select id="players"><option value="1">1 player</option><option value="2">2 players</option></select></label>
     <label class="panel">Computer bots<select id="bots"><option value="0">0 bots</option><option value="1">1 bot</option><option value="2">2 bots</option></select></label>
-    <label class="panel">Track<select id="track"><option value="0">Grand Prix</option><option value="1">Desert Loop</option><option value="2">Forest Run</option></select></label>
+    <label class="panel">Track<select id="track"><option value="0">Grand Prix</option><option value="1">Desert Run</option><option value="2">Forest Run</option></select></label>
     <label class="panel">Race laps<select id="laps"><option>3</option><option>5</option><option>8</option></select></label>
   </div>
   <div class="grid" style="margin-top:10px">
@@ -85,9 +85,12 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
 const $ = id => document.getElementById(id);
 const canvas = $('screen'), ctx = canvas.getContext('2d');
 const tracks = [
- [{x:165,y:300},{x:165,y:175},{x:260,y:95},{x:650,y:95},{x:760,y:180},{x:760,y:420},{x:650,y:505},{x:260,y:505},{x:165,y:420}],
- [{x:140,y:300},{x:140,y:170},{x:260,y:105},{x:670,y:105},{x:785,y:210},{x:735,y:420},{x:620,y:490},{x:260,y:490},{x:150,y:410}],
- [{x:160,y:300},{x:190,y:160},{x:330,y:90},{x:620,y:120},{x:760,y:235},{x:740,y:405},{x:600,y:500},{x:310,y:480},{x:160,y:400}]
+ // Grand Prix: one clear 90-degree corner, long straights and several angled turns.
+ [{x:180,y:480},{x:180,y:320},{x:180,y:170},{x:330,y:170},{x:430,y:80},{x:620,y:150},{x:730,y:300},{x:610,y:430},{x:430,y:390},{x:300,y:470},{x:260,y:500}],
+ // Desert Run: offset hairpin section and a diagonal return; deliberately not oval-shaped.
+ [{x:120,y:440},{x:250,y:330},{x:250,y:170},{x:390,y:100},{x:560,y:150},{x:740,y:120},{x:770,y:270},{x:650,y:390},{x:500,y:470},{x:350,y:400},{x:190,y:500}],
+ // Forest Run: alternating diagonals with a long top straight and a tighter lower section.
+ [{x:130,y:170},{x:320,y:170},{x:450,y:250},{x:620,y:190},{x:760,y:300},{x:650,y:460},{x:480,y:390},{x:350,y:500},{x:180,y:410},{x:260,y:280}]
 ];
 let colours=['#f04444','#328cff'], cars=[], keys=Object.create(null), running=false, paused=false, raf=0, last=0, track;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -112,6 +115,8 @@ function setup(){
 }
 function drawTrack(){
  ctx.fillStyle='#347847';ctx.fillRect(0,0,900,600);
+ // Zoom the same circuit geometry to use more of the game view.
+ ctx.save();ctx.translate(450,300);ctx.scale(1.06,1.06);ctx.translate(-450,-300);
  for(let i=0;i<34;i++){
   const x=(i*193+75)%900,y=(i*127+40)%600;
   if(track.every(p=>distance(p,{x,y})>105)){
@@ -124,10 +129,11 @@ function drawTrack(){
  path();ctx.strokeStyle='#eee';ctx.lineWidth=3;ctx.setLineDash([18,18]);ctx.stroke();ctx.setLineDash([]);
  const p=track[0];ctx.save();ctx.translate(p.x,p.y);ctx.rotate(tangent(0));
  for(let j=0;j<10;j++){ctx.fillStyle=j%2?'#111':'#fff';ctx.fillRect(-5,-49+j*10,10,10)}
- ctx.restore();
+ ctx.restore();ctx.restore();
 }
 function drawCar(c){
- ctx.save();ctx.translate(c.x,c.y);
+ ctx.save();ctx.translate(450,300);ctx.scale(1.06,1.06);ctx.translate(-450,-300);
+ ctx.translate(c.x,c.y);ctx.scale(1.12,1.12);
  // Car artwork's nose points up locally; this 90° offset aligns it with its movement vector.
  ctx.rotate(c.angle+Math.PI/2);
  ctx.fillStyle='#10151a';[[-14,-23],[6,-23],[-14,13],[6,13]].forEach(([x,y])=>ctx.fillRect(x,y,8,17));
