@@ -36,18 +36,59 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
 #status{font-weight:800}
 @media(max-width:620px){main{padding:10px}.grid,.stats{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.panel{padding:10px}}
 @media(prefers-reduced-motion:reduce){.menu:before{animation:none}}
+
+/* New black-and-white Formula-style mode selection screen */
+.menu{background:linear-gradient(145deg,#080b0f,#1a2028 55%,#080b0f);border:1px solid #ffffff28;padding:clamp(14px,2.5vw,28px)}
+.menu:before{inset:-70%;background:repeating-conic-gradient(from 15deg,#fff 0deg 45deg,#090b0e 45deg 90deg);opacity:.16;filter:none}
+.menu:after{background:linear-gradient(90deg,#080b0fdd,#080b0f66 50%,#080b0fdd)}
+.tagline{color:#d9dce0;letter-spacing:.28em}
+.sub{color:#b9c0c8}
+.hero{position:relative;min-height:245px;display:flex;align-items:center;justify-content:center;margin:12px 0 18px;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at center,#343b45 0%,#151a21 48%,#090c10 78%);border:1px solid #ffffff25}
+.flag{position:absolute;top:15px;width:clamp(64px,13vw,150px);height:clamp(90px,17vw,170px);background-color:#fff;background-image:repeating-conic-gradient(#111 0% 25%,#fff 0% 50%);background-size:24px 24px;clip-path:polygon(0 0,100% 0,100% 82%,0 100%);box-shadow:0 10px 20px #0008}
+.flag.left{left:3%;transform:rotate(-9deg)}.flag.right{right:3%;transform:scaleX(-1) rotate(-9deg)}
+.hero-copy{position:relative;z-index:2;text-align:center;padding:18px 110px}
+.hero-copy strong{display:block;font-size:clamp(1.15rem,3vw,2rem);letter-spacing:.12em}
+.hero-copy span{display:block;color:#c3cad2;font-size:.85rem;margin-top:5px;letter-spacing:.12em}
+.f1car{position:relative;width:clamp(180px,34vw,310px);height:76px;margin:12px auto 0;filter:drop-shadow(0 12px 9px #000b)}
+.f1car .nose{position:absolute;left:42%;top:4px;width:16%;height:67px;background:linear-gradient(90deg,#aeb4bc,#fff 48%,#858d97);clip-path:polygon(35% 0,65% 0,100% 100%,0 100%)}
+.f1car .body{position:absolute;left:23%;top:27px;width:54%;height:28px;background:linear-gradient(#f7f7f7,#8d969f);clip-path:polygon(0 25%,28% 0,72% 0,100% 25%,83% 100%,17% 100%)}
+.f1car .wing{position:absolute;left:8%;top:30px;width:84%;height:8px;background:#f4f5f6;border:2px solid #59616a;border-radius:3px}
+.f1car .rear{position:absolute;left:28%;top:57px;width:44%;height:8px;background:#d8dce0;border:2px solid #555e68}
+.f1car .wheel{position:absolute;width:19px;height:29px;background:#050608;border:2px solid #5d646d;border-radius:5px;top:23px}
+.f1car .w1{left:19%}.f1car .w2{right:19%}.f1car .w3{left:19%;top:49px}.f1car .w4{right:19%;top:49px}
+.mode-heading{text-align:center;font-weight:900;letter-spacing:.18em;margin:16px 0 9px;color:#f3f4f6}
+.mode-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.mode-card{background:linear-gradient(145deg,#252c35,#0d1116);border:1px solid #aeb5be88;border-radius:12px;padding:14px;text-align:left;min-height:82px;transition:transform .15s,border-color .15s,background .15s}
+.mode-card strong{display:block;font-size:1.05rem}.mode-card small{display:block;color:#c0c6ce;margin-top:4px}
+.mode-card.active{border:2px solid #fff;background:linear-gradient(145deg,#48515c,#171c23);box-shadow:0 0 0 2px #fff2,0 8px 24px #0008}
+.panel{background:#111820eF;border-color:#ffffff35}
+#start{background:#f1f2f4;color:#101318;border:2px solid #fff;font-weight:1000;letter-spacing:.08em}
+#start:hover{background:#fff}
+@media(max-width:620px){.hero{min-height:205px}.hero-copy{padding:12px 76px}.flag{background-size:17px 17px}.mode-picks{grid-template-columns:1fr 1fr}.mode-card{padding:11px 9px}.f1car{transform:scale(.88)}}
+
 </style>
 </head>
 <body>
 <main>
 <section id="menu" class="menu">
-  <div class="tagline">🏁 FORMULA RACING 🏁</div>
+  <div class="tagline">THE GRID IS YOURS</div>
   <h1>TURBO RACE MASTER</h1>
-  <p class="sub">Choose your grid. Pick your colours. Own the circuit.</p>
+  <p class="sub">PICK A MODE. START YOUR ENGINE. TAKE THE FLAG.</p>
+  <div class="hero" aria-label="Checkered racing flags and Formula-style racing car">
+    <div class="flag left"></div><div class="flag right"></div>
+    <div class="hero-copy"><strong>BUILT TO RACE</strong><span>PRECISION • SPEED • VICTORY</span>
+      <div class="f1car" aria-hidden="true"><i class="wing"></i><i class="nose"></i><i class="body"></i><i class="rear"></i><i class="wheel w1"></i><i class="wheel w2"></i><i class="wheel w3"></i><i class="wheel w4"></i></div>
+    </div>
+  </div>
+  <div class="mode-heading">CHOOSE YOUR GAME MODE</div>
+  <div class="mode-picks">
+    <button type="button" class="mode-card active" data-mode="race"><strong>🏁 CIRCUIT RACE</strong><small>Race laps, beat the bots and take the podium.</small></button>
+    <button type="button" class="mode-card" data-mode="endless"><strong>⚡ ENDLESS DODGE</strong><small>Switch lanes, dodge hazards and set a record.</small></button>
+  </div>
   <div class="grid">
     <label class="panel">Players<select id="players"><option value="1">1 player</option><option value="2">2 players</option></select></label>
     <label class="panel">Computer bots<select id="bots"><option value="0">0 bots</option><option value="1">1 bot</option><option value="2">2 bots</option></select></label>
-    <label class="panel">Game mode<select id="mode"><option value="race">Circuit Race</option><option value="endless">Endless Dodge</option></select></label>
+    <select id="mode" hidden aria-hidden="true"><option value="race">Circuit Race</option><option value="endless">Endless Dodge</option></select>
     <label class="panel">Track<select id="track"><option value="0">Grand Prix</option><option value="1">Desert Run</option><option value="2">Forest Run</option></select></label>
     <label class="panel">Race laps<select id="laps"><option>3</option><option>5</option><option>8</option></select></label>
   </div>
@@ -210,6 +251,10 @@ function start(){
  $('status').textContent=endless?'Survive!':'Racing';$('pause').textContent='⏸ Pause';
  last=performance.now();cancelAnimationFrame(raf);draw();raf=requestAnimationFrame(frame);
 }
+document.querySelectorAll('.mode-card').forEach(card=>card.addEventListener('click',()=>{
+ $('mode').value=card.dataset.mode;
+ document.querySelectorAll('.mode-card').forEach(x=>x.classList.toggle('active',x===card));
+}));
 $('start').addEventListener('click',start);$('restart').addEventListener('click',start);
 $('pause').addEventListener('click',()=>{
  if(!running)return;paused=!paused;$('pause').textContent=paused?'▶ Resume':'⏸ Pause';$('status').textContent=paused?'Paused':'Racing';
