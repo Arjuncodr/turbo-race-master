@@ -96,7 +96,10 @@ const tracks = [
 let colours=['#f04444','#328cff'], cars=[], keys=Object.create(null), running=false, paused=false, raf=0, last=0, track;
 let endless=false, lane=1, obstacles=[], endlessTime=0, spawnTimer=0, endlessDistance=0, endlessSpeed=5;
 function getBest(){try{return +(localStorage.getItem('trm_endless_best')||0)}catch(e){return 0}}
-function saveBest(n){try{if(n>getBest())localStorage.setItem('trm_endless_best',String(Math.floor(n)))}catch(e){}}
+function getScores(){try{return JSON.parse(localStorage.getItem('trm_endless_scores')||'[]').slice(0,3)}catch(e){return []}}
+function saveScore(n){const score=Math.floor(n);if(score<=0)return;try{const list=getScores();if(!list.some(x=>x===score)){list.push(score);list.sort((a,b)=>b-a);localStorage.setItem('trm_endless_scores',JSON.stringify(list.slice(0,3)));}if(score>getBest())localStorage.setItem('trm_endless_best',String(score));}catch(e){}}
+function medalName(rank){return rank===0?'🥇 GOLD':rank===1?'🥈 SILVER':rank===2?'🥉 BRONZE':''}
+function medalFor(n){const scores=getScores();const rank=scores.indexOf(Math.floor(n));return rank>=0?medalName(rank):''}
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const tangent=i=>{const a=track[i%track.length],b=track[(i+1)%track.length];return Math.atan2(b.y-a.y,b.x-a.x)};
 function nearest(c){
@@ -153,7 +156,7 @@ function drawEndless(){
  for(let y=(endlessTime*endlessSpeed*2)%90-90;y<600;y+=90){for(let l=0;l<4;l++){ctx.fillStyle='#b7b7b7';ctx.fillRect(220+l*115+54,y,6,38)}}
  obstacles.forEach(o=>{const x=220+o.lane*115+57,y=o.y;if(o.type==='barrel'){ctx.fillStyle='#7a431f';ctx.fillRect(x-20,y-24,40,48);ctx.fillStyle='#b36b31';ctx.fillRect(x-17,y-17,34,34);ctx.fillStyle='#542c14';ctx.fillRect(x-20,y-8,40,8);ctx.fillRect(x-20,y+12,40,7);ctx.strokeStyle='#d39458';ctx.lineWidth=3;ctx.strokeRect(x-20,y-24,40,48);}else{ctx.fillStyle='#c82333';ctx.beginPath();ctx.moveTo(x,y-28);ctx.lineTo(x-29,y+25);ctx.lineTo(x+29,y+25);ctx.closePath();ctx.fill();ctx.fillStyle='#ff6666';ctx.beginPath();ctx.moveTo(x,y-19);ctx.lineTo(x-10,y+14);ctx.lineTo(x+10,y+14);ctx.closePath();ctx.fill();ctx.fillStyle='#7b101d';ctx.fillRect(x-30,y+22,60,8);}});
  const px=220+lane*115+57,py=505;ctx.fillStyle='#171b20';ctx.fillRect(px-21,py-29,10,17);ctx.fillRect(px+11,py-29,10,17);ctx.fillRect(px-21,py+12,10,17);ctx.fillRect(px+11,py+12,10,17);ctx.fillStyle=colours[0];ctx.beginPath();ctx.moveTo(px,py-40);ctx.lineTo(px+18,py-20);ctx.lineTo(px+17,py+24);ctx.lineTo(px,py+34);ctx.lineTo(px-17,py+24);ctx.lineTo(px-18,py-20);ctx.closePath();ctx.fill();ctx.fillStyle='#b9d8e8';ctx.fillRect(px-7,py-9,14,16);
- ctx.fillStyle='#fff';ctx.font='bold 24px system-ui';ctx.fillText('DISTANCE  '+Math.floor(endlessDistance)+' m',24,40);ctx.fillText('BEST  '+getBest()+' m',24,76);ctx.fillText('DODGE!  A/D or ←/→',24,112);
+ ctx.fillStyle='#fff';ctx.font='bold 24px system-ui';ctx.fillText('DISTANCE  '+Math.floor(endlessDistance)+' m',24,40);ctx.fillText('BEST  '+getBest()+' m',24,76);ctx.fillText('DODGE!  A/D or ←/→',24,112);ctx.fillStyle='#fff';ctx.font='bold 18px system-ui';const scores=getScores();scores.forEach((s,i)=>ctx.fillText(medalName(i)+'  '+s+' m',24,152+i*28));
 }
 function draw(){
  if(endless){drawEndless();return;}
@@ -175,7 +178,7 @@ function update(dt){
   endlessTime+=dt/1000;endlessDistance+=endlessSpeed*dt/1000*12;spawnTimer+=dt;
   if(spawnTimer>Math.max(450,900-endlessTime*10)){spawnTimer=0;obstacles.push({lane:Math.floor(Math.random()*4),y:-45,type:Math.random()<.52?'barrel':'spikes'});}
   obstacles.forEach(o=>o.y+=endlessSpeed*dt/16);obstacles=obstacles.filter(o=>o.y<660);
-  for(const o of obstacles){if(o.lane===lane&&Math.abs(o.y-505)<42){saveBest(endlessDistance);running=false;$('status').textContent='💥 Crash! '+Math.floor(endlessDistance)+' m · Best '+getBest()+' m';draw();return;}}
+  for(const o of obstacles){if(o.lane===lane&&Math.abs(o.y-505)<42){saveScore(endlessDistance);running=false;const medal=medalFor(endlessDistance);$('status').textContent='💥 Crash! '+Math.floor(endlessDistance)+' m'+(medal?' · '+medal+' medal':'')+' · Best '+getBest()+' m';draw();return;}}
   endlessSpeed=Math.min(11,5+endlessTime*.12);return;
  }
  cars.forEach(c=>{
