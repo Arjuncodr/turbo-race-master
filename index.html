@@ -66,6 +66,18 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
 #start:hover{background:#fff}
 @media(max-width:620px){.hero{min-height:205px}.hero-copy{padding:12px 76px}.flag{background-size:17px 17px}.mode-picks{grid-template-columns:1fr 1fr}.mode-card{padding:11px 9px}.f1car{transform:scale(.88)}}
 
+
+/* Side-on Formula racing car illustration */
+.f1car{height:112px;width:clamp(220px,42vw,370px);margin:8px auto 0;filter:drop-shadow(0 12px 8px #000b)}
+.f1car .body{left:17%;top:47px;width:67%;height:29px;background:linear-gradient(180deg,#fff 0%,#cbd0d6 48%,#747d88 100%);clip-path:polygon(0 58%,12% 38%,36% 34%,47% 0,61% 0,70% 35%,88% 40%,100% 58%,95% 82%,5% 82%)}
+.f1car .nose{left:77%;top:53px;width:22%;height:18px;background:linear-gradient(180deg,#f5f6f7,#8a929b);clip-path:polygon(0 0,100% 44%,100% 72%,0 100%)}
+.f1car .wing{left:4%;top:43px;width:19%;height:9px;background:linear-gradient(#fff,#858d97);border:2px solid #525a64;border-radius:2px}
+.f1car .rear{left:18%;top:75px;width:69%;height:7px;background:#dce0e4;border:1px solid #535b65;clip-path:polygon(0 0,100% 0,95% 100%,5% 100%)}
+.f1car .wheel{width:34px;height:34px;top:68px;border-radius:50%;background:radial-gradient(circle,#30343a 0 25%,#050608 27% 68%,#737b84 70% 76%,#090b0e 78%);border:2px solid #080a0d}
+.f1car .w1{left:20%}.f1car .w2{right:18%}
+.f1car .w3,.f1car .w4{display:none}
+.f1car:after{content:"";position:absolute;left:48%;top:29px;width:35px;height:24px;background:linear-gradient(135deg,#fff,#aeb6c0);clip-path:polygon(0 100%,22% 15%,75% 0,100% 100%)}
+
 </style>
 </head>
 <body>
