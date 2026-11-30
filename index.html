@@ -66,7 +66,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
 #start:hover{background:#fff}
 .garage-cars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.garage-car{padding:10px;text-align:left;background:#202a34;border:1px solid #87929e;border-radius:10px}.garage-car.selected{border:2px solid #a5f4d9;background:#1b5145}.garage-car:disabled{opacity:.75;cursor:default}.garage-car strong,.garage-car small{display:block}.garage-car small{color:#c4ced7;margin-top:3px}
 .boost-btn{background:#087eeb!important;border-color:#8ad2ff!important;font-weight:900}#boostBtn{display:none}
-.garage-screen{min-height:75vh;padding:20px;border-radius:18px;background:linear-gradient(145deg,#0b1118,#202a34);border:1px solid #ffffff30}.garage-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.garage-head h2{margin:0;font-size:clamp(1.4rem,4vw,2.3rem)}.garage-head p{margin:5px 0;color:#aebbc7}.wallet{padding:10px 14px;background:#1b2835;border:1px solid #d5a82b;border-radius:12px;font-weight:900;color:#ffd44b}.garage-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}.garage-preview{text-align:center;padding:20px}.preview-car{display:flex;align-items:center;justify-content:center;height:180px;margin:5px auto;font-size:100px;filter:drop-shadow(0 16px 12px #0008)}.garage-preview h2{margin:4px 0}.garage-details h3{font-size:.95rem;letter-spacing:.12em;margin:8px 0 14px}.stat-row{margin:12px 0}.stat-row label{display:flex;justify-content:space-between;color:#d5dee6;font-size:.85rem}.stat-bar{height:10px;background:#273541;border-radius:20px;overflow:hidden;margin-top:6px}.stat-bar i{display:block;height:100%;background:linear-gradient(90deg,#24b48a,#6ce7c4);border-radius:20px}.garage-details{padding:18px}.garage-screen .garage-car{min-height:58px}.garage-colors button{margin:4px}@media(max-width:620px){.garage-layout{grid-template-columns:1fr}.garage-head{align-items:flex-start}.preview-car{height:130px;font-size:76px}}
+.mission-list,.trophy-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mission-card,.trophy-card{background:#111b25;border:1px solid #ffffff35;border-radius:12px;padding:16px}.mission-card h3,.trophy-card h3{margin:0 0 7px}.mission-card p,.trophy-card p{color:#bac6d0;margin:6px 0}.progress-track{height:10px;background:#293743;border-radius:20px;overflow:hidden;margin:10px 0}.progress-track i{display:block;height:100%;background:linear-gradient(90deg,#16a77c,#8af0c9)}.mission-reward{font-weight:900;color:#ffd44b}.trophy-earned{color:#8af0c9;font-weight:900}.trophy-locked{color:#9aa7b2}@media(max-width:620px){.mission-list,.trophy-list{grid-template-columns:1fr}}.garage-screen{min-height:75vh;padding:20px;border-radius:18px;background:linear-gradient(145deg,#0b1118,#202a34);border:1px solid #ffffff30}.garage-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.garage-head h2{margin:0;font-size:clamp(1.4rem,4vw,2.3rem)}.garage-head p{margin:5px 0;color:#aebbc7}.wallet{padding:10px 14px;background:#1b2835;border:1px solid #d5a82b;border-radius:12px;font-weight:900;color:#ffd44b}.garage-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}.garage-preview{text-align:center;padding:20px}.preview-car{display:flex;align-items:center;justify-content:center;height:180px;margin:5px auto;font-size:100px;filter:drop-shadow(0 16px 12px #0008)}.garage-preview h2{margin:4px 0}.garage-details h3{font-size:.95rem;letter-spacing:.12em;margin:8px 0 14px}.stat-row{margin:12px 0}.stat-row label{display:flex;justify-content:space-between;color:#d5dee6;font-size:.85rem}.stat-bar{height:10px;background:#273541;border-radius:20px;overflow:hidden;margin-top:6px}.stat-bar i{display:block;height:100%;background:linear-gradient(90deg,#24b48a,#6ce7c4);border-radius:20px}.garage-details{padding:18px}.garage-screen .garage-car{min-height:58px}.garage-colors button{margin:4px}@media(max-width:620px){.garage-layout{grid-template-columns:1fr}.garage-head{align-items:flex-start}.preview-car{height:130px;font-size:76px}}
 @media(max-width:620px){.hero{min-height:205px}.hero-copy{padding:12px 76px}.flag{background-size:17px 17px}.mode-picks{grid-template-columns:1fr 1fr}.mode-card{padding:11px 9px}.f1car{transform:scale(.88)}}
 
 
@@ -128,9 +128,12 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
     </div>
   </div>
   <button id="openGarage" type="button" style="width:100%;margin-top:10px">🏎️ OPEN CAR GARAGE</button>
+  <div class="grid" style="margin-top:10px"><button id="openMissions">📅 DAILY MISSIONS</button><button id="openTrophies">🏆 TROPHY ROOM</button></div>
   <button id="start">🏎️ START RACE</button>
 </section>
 <section id="garageScreen" class="garage-screen" hidden><header class="garage-head"><div><h2>🏎️ CAR GARAGE</h2><p>Customize your ride and check its performance.</p></div><div class="wallet">🪙 <span id="wallet">0</span></div></header><div class="garage-layout"><div class="garage-preview panel"><div id="garagePreview" class="preview-car">🏎️</div><h2 id="garageCarName">Starter</h2><p id="garageCarDesc" class="muted">Your first ride. Ready to race.</p><div id="garageCars" class="garage-cars"></div></div><div class="garage-details panel"><h3>PERFORMANCE STATS</h3><div id="garageStats"></div><h3>🎨 CUSTOMIZE COLOR</h3><div id="garageColors" class="colors"><button data-gcolor="#f04444">Red</button><button data-gcolor="#328cff">Blue</button><button data-gcolor="#f2d33e">Yellow</button><button data-gcolor="#38c878">Green</button><button data-gcolor="#f5f5f5">White</button><button data-gcolor="#17191c">Black</button></div><button id="garageBack" style="width:100%;margin-top:12px">← BACK TO MENU</button></div></div></section>
+<section id="missionsScreen" class="garage-screen" hidden><header class="garage-head"><div><h2>📅 DAILY MISSIONS</h2><p>Complete today's challenges to earn bonus coins. Missions reset every day.</p></div><div class="wallet">🪙 <span id="missionWallet">0</span></div></header><div id="missionList" class="mission-list"></div><button id="missionsBack" style="width:100%;margin-top:14px">← BACK TO MENU</button></section>
+<section id="trophyScreen" class="garage-screen" hidden><header class="garage-head"><div><h2>🏆 TROPHY ROOM</h2><p>Your racing achievements and milestones.</p></div></header><div id="trophyList" class="trophy-list"></div><button id="trophiesBack" style="width:100%;margin-top:14px">← BACK TO MENU</button></section>
 
 <section id="race">
   <div class="racebar"><strong>🏁 TURBO RACE MASTER</strong><span id="status">Racing</span></div>
@@ -159,6 +162,17 @@ const tracks = [
 let colours=['#f04444','#328cff'], cars=[], keys=Object.create(null), running=false, paused=false, raf=0, last=0, track;
 let endless=false, lane=1, obstacles=[], coins=[], endlessTime=0, spawnTimer=0, coinTimer=0, endlessDistance=0, endlessSpeed=2.8, nitro=100, nitroActive=false, nitroTime=0, coinCount=0, selectedCar=0;
 let customColors=['#f04444','#328cff','#f2d33e','#38c878'];
+const missionDefs=[{id:'coins',title:'Coin Collector',desc:'Collect 5 coins in Endless Dodge.',goal:5,reward:25,unit:'coins'},{id:'distance',title:'Road Runner',desc:'Travel 1,000 metres in Endless Dodge.',goal:1000,reward:40,unit:'m'},{id:'circuit',title:'Race Finisher',desc:'Finish a Circuit Race.',goal:1,reward:50,unit:'race'}];
+function dayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function missionData(){let d;try{d=JSON.parse(localStorage.getItem('trm_daily_missions')||'null')}catch(e){}if(!d||d.day!==dayKey()){d={day:dayKey(),progress:{coins:0,distance:0,circuit:0},claimed:[]};try{localStorage.setItem('trm_daily_missions',JSON.stringify(d))}catch(e){}}return d}
+function saveMissionData(d){try{localStorage.setItem('trm_daily_missions',JSON.stringify(d))}catch(e){}}
+function recordMission(id,amount){const d=missionData(),def=missionDefs.find(x=>x.id===id);if(!def||d.claimed.includes(id))return;d.progress[id]=Math.min(def.goal,(d.progress[id]||0)+amount);if(d.progress[id]>=def.goal){d.claimed.push(id);setWallet(wallet()+def.reward);$('status').textContent='🎉 Mission complete: '+def.title+' (+'+def.reward+' coins)';}saveMissionData(d);if(!$('missionsScreen').hidden)renderMissions()}
+function renderMissions(){const d=missionData();$('missionWallet').textContent=wallet();$('missionList').innerHTML='';missionDefs.forEach(m=>{const n=d.progress[m.id]||0,done=d.claimed.includes(m.id),card=document.createElement('article');card.className='mission-card';card.innerHTML='<h3>'+m.title+'</h3><p>'+m.desc+'</p><div class="progress-track"><i style="width:'+Math.min(100,n/m.goal*100)+'%"></i></div><p>'+n.toLocaleString()+' / '+m.goal.toLocaleString()+' '+m.unit+'</p><div class="mission-reward">'+(done?'✓ COMPLETED · REWARD CLAIMED':'🪙 Reward: '+m.reward+' coins')+'</div>'; $('missionList').appendChild(card)})}
+function statNumber(key){try{return +(localStorage.getItem(key)||0)}catch(e){return 0}}
+function addStat(key,n=1){try{localStorage.setItem(key,String(statNumber(key)+n))}catch(e){}}
+function renderTrophies(){const total=statNumber('trm_total_coins_earned'),best=getBest(),races=statNumber('trm_circuit_wins'),carsOwned=unlocked().length;const items=[['First Steps','Collect your first coin',total>=1,total+'/1 coins'],['Coin Hoarder','Collect 100 coins',total>=100,total+'/100 coins'],['Long Distance','Reach 1,000 metres in Endless Dodge',best>=1000,best+'/1,000 m'],['Road Legend','Reach 5,000 metres in Endless Dodge',best>=5000,best+'/5,000 m'],['First Finish','Complete a Circuit Race',races>=1,races+'/1 races'],['Champion','Complete 10 Circuit Races',races>=10,races+'/10 races'],['Collector','Unlock 3 different cars',carsOwned>=3,carsOwned+'/3 cars']];$('trophyList').innerHTML='';items.forEach(([name,desc,earned,progress])=>{const card=document.createElement('article');card.className='trophy-card';card.innerHTML='<h3>'+(earned?'🏆 ':'🔒 ')+name+'</h3><p>'+desc+'</p><div class="'+(earned?'trophy-earned':'trophy-locked')+'">'+(earned?'TROPHY EARNED':'IN PROGRESS')+'</div><p>'+progress+'</p>';$('trophyList').appendChild(card)})}
+function showMenuScreen(id,render){['menu','garageScreen','missionsScreen','trophyScreen'].forEach(x=>$(x).hidden=true);$(id).hidden=false;if(render)render()}
+
 const garage=[{name:'Starter',cost:0,color:'#f04444',speed:1,boost:1},{name:'Blue Bolt',cost:150,color:'#328cff',speed:1.04,boost:1.25},{name:'Gold Rush',cost:350,color:'#f2d33e',speed:1.08,boost:1.5},{name:'Emerald GT',cost:600,color:'#38c878',speed:1.16,boost:1.15}];
 function wallet(){try{return +(localStorage.getItem('trm_coins')||0)}catch(e){return 0}}
 function unlocked(){try{return JSON.parse(localStorage.getItem('trm_cars')||'[0]')}catch(e){return [0]}}
@@ -246,12 +260,12 @@ function control(c){
 }
 function update(dt){
  if(endless){
-  endlessTime+=dt/1000;const boostFactor=nitroActive?1.65*garage[selectedCar].boost:1;endlessDistance+=endlessSpeed*boostFactor*garage[selectedCar].speed*dt/1000*12;spawnTimer+=dt;coinTimer+=dt;
+  endlessTime+=dt/1000;const boostFactor=nitroActive?1.65*garage[selectedCar].boost:1;endlessDistance+=endlessSpeed*boostFactor*garage[selectedCar].speed*dt/1000*12;recordMission('distance',endlessSpeed*boostFactor*garage[selectedCar].speed*dt/1000*12);spawnTimer+=dt;coinTimer+=dt;
   if(nitroActive){nitro=Math.max(0,nitro-25*dt/1000);nitroTime+=dt/1000;const boostDuration=selectedCar===2?3.2:2.4;if(nitro<=0||nitroTime>=boostDuration){nitroActive=false;$('boostBtn').textContent='⚡ NITRO (SPACE)';}}else nitro=Math.min(100,nitro+8*dt/1000);
   if(spawnTimer>Math.max(550,1600-endlessTime*18)){spawnTimer=0;obstacles.push({lane:Math.floor(Math.random()*3),y:-45,type:Math.random()<.52?'barrel':'spikes'});}
   if(coinTimer>900){coinTimer=0;coins.push({lane:Math.floor(Math.random()*3),y:-20});}
   obstacles.forEach(o=>o.y+=endlessSpeed*boostFactor*dt/16);obstacles=obstacles.filter(o=>o.y<660);coins.forEach(o=>o.y+=endlessSpeed*boostFactor*dt/16);coins=coins.filter(o=>o.y<660);
-  for(const coin of [...coins]){if(coin.lane===lane&&Math.abs(coin.y-505)<34){coins=coins.filter(c=>c!==coin);coinCount++;try{localStorage.setItem('trm_coins',String(wallet()+1))}catch(e){}renderGarage();nitro=Math.min(100,nitro+7);}}
+  for(const coin of [...coins]){if(coin.lane===lane&&Math.abs(coin.y-505)<34){coins=coins.filter(c=>c!==coin);coinCount++;try{localStorage.setItem('trm_coins',String(wallet()+1))}catch(e){}addStat('trm_total_coins_earned');recordMission('coins',1);renderGarage();nitro=Math.min(100,nitro+7);}}
   for(const o of obstacles){if(o.lane===lane&&Math.abs(o.y-505)<42){saveScore(endlessDistance);running=false;nitroActive=false;const medal=medalFor(endlessDistance);$('status').textContent='💥 Crash! '+Math.floor(endlessDistance)+' m'+(medal?' · '+medal+' medal':'')+' · Best '+getBest()+' m';draw();return;}}
   endlessSpeed=Math.min(9.5,2.8+endlessTime*.16);return;
  }
@@ -268,7 +282,7 @@ function update(dt){
   }
  });
  if(cars.filter(c=>c.human).every(c=>c.done)){
-  running=false;$('status').textContent='🏆 Finished!';
+  addStat('trm_circuit_wins');recordMission('circuit',1);running=false;$('status').textContent='🏆 Finished!';
   $('pause').textContent='🏆 Finished';draw();
  }
 }
@@ -291,6 +305,10 @@ document.querySelectorAll('.mode-card').forEach(card=>card.addEventListener('cli
 $('start').addEventListener('click',start);$('restart').addEventListener('click',start);
 $('openGarage').addEventListener('click',()=>{$('menu').hidden=true;$('garageScreen').hidden=false;renderGarage()});
 $('garageBack').addEventListener('click',()=>{$('garageScreen').hidden=true;$('menu').hidden=false});
+$('openMissions').addEventListener('click',()=>showMenuScreen('missionsScreen',renderMissions));
+$('openTrophies').addEventListener('click',()=>showMenuScreen('trophyScreen',renderTrophies));
+$('missionsBack').addEventListener('click',()=>showMenuScreen('menu'));
+$('trophiesBack').addEventListener('click',()=>showMenuScreen('menu'));
 $('garageColors').querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{customColors[selectedCar]=btn.dataset.gcolor;$('garagePreview').style.color=customColors[selectedCar];renderGarage()}));
 $('pause').addEventListener('click',()=>{
  if(!running)return;paused=!paused;$('pause').textContent=paused?'▶ Resume':'⏸ Pause';$('status').textContent=paused?'Paused':'Racing';
