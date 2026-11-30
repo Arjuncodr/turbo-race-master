@@ -247,7 +247,7 @@ function control(c){
 function update(dt){
  if(endless){
   endlessTime+=dt/1000;const boostFactor=nitroActive?1.65*garage[selectedCar].boost:1;endlessDistance+=endlessSpeed*boostFactor*garage[selectedCar].speed*dt/1000*12;spawnTimer+=dt;coinTimer+=dt;
-  if(nitroActive){nitro=Math.max(0,nitro-30*dt/1000);nitroTime+=dt/1000;const boostDuration=selectedCar===2?3.2:2.4;if(nitro<=0||nitroTime>=boostDuration){nitroActive=false;$('boostBtn').textContent='⚡ NITRO (SPACE)';}}else nitro=Math.min(100,nitro+8*dt/1000);
+  if(nitroActive){nitro=Math.max(0,nitro-25*dt/1000);nitroTime+=dt/1000;const boostDuration=selectedCar===2?3.2:2.4;if(nitro<=0||nitroTime>=boostDuration){nitroActive=false;$('boostBtn').textContent='⚡ NITRO (SPACE)';}}else nitro=Math.min(100,nitro+8*dt/1000);
   if(spawnTimer>Math.max(550,1600-endlessTime*18)){spawnTimer=0;obstacles.push({lane:Math.floor(Math.random()*3),y:-45,type:Math.random()<.52?'barrel':'spikes'});}
   if(coinTimer>900){coinTimer=0;coins.push({lane:Math.floor(Math.random()*3),y:-20});}
   obstacles.forEach(o=>o.y+=endlessSpeed*boostFactor*dt/16);obstacles=obstacles.filter(o=>o.y<660);coins.forEach(o=>o.y+=endlessSpeed*boostFactor*dt/16);coins=coins.filter(o=>o.y<660);
