@@ -12,7 +12,7 @@ body{margin:0;min-height:100vh;background:#101820;color:#fff;font-family:system-
 button,select{font:inherit;color:#fff;background:#263b4a;border:1px solid #718594;border-radius:9px;padding:10px}
 button{cursor:pointer}button:hover{filter:brightness(1.15)}button:focus-visible,select:focus-visible{outline:3px solid #a5f4d9;outline-offset:2px}
 main{max-width:1440px;margin:auto;padding:clamp(10px,1.5vw,22px)}
-.menu{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;padding:clamp(16px,3vw,30px);background:#14202b;box-shadow:0 20px 70px #0008}
+.profile-area{position:absolute;top:14px;left:14px;z-index:20}.profile-trigger{display:flex;align-items:center;gap:8px;background:#171d25;border:1px solid #d5d9df;border-radius:10px;padding:8px 12px;font-weight:850}.profile-trigger .avatar{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#e7e9ed;color:#101318;font-size:1rem}.profile-popup{position:absolute;top:calc(100% + 8px);left:0;width:min(280px,calc(100vw - 48px));padding:12px;background:#101820;border:1px solid #aeb8c3;border-radius:13px;box-shadow:0 14px 35px #000b}.profile-popup[hidden]{display:none}.profile-popup h3{margin:0 0 9px;font-size:.85rem;letter-spacing:.1em;color:#cbd4dc}.profile-list{display:grid;gap:6px;max-height:230px;overflow:auto}.profile-choice{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:#202a34;border:1px solid #ffffff28;padding:9px}.profile-choice.active{border-color:#a5f4d9;background:#1c473e}.profile-choice .avatar{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e7e9ed;color:#101318}.profile-choice span:last-of-type{flex:1}.profile-add{width:100%;margin-top:9px;background:#f1f2f4;color:#101318;font-weight:900}.profile-area~.tagline{padding-top:38px}@media(max-width:620px){.profile-area{top:10px;left:10px}.profile-area~.tagline{padding-top:42px}}.menu{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;padding:clamp(16px,3vw,30px);background:#14202b;box-shadow:0 20px 70px #0008}
 .menu:before{content:"";position:absolute;inset:-65%;z-index:-2;background:repeating-conic-gradient(from 15deg,#ed303b 0deg 88deg,#f4d13e 88deg 178deg,#287ce8 178deg 268deg,#32bd70 268deg 358deg);animation:spin 32s linear infinite;filter:saturate(1.25)}
 .menu:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,#10182066,#101820e8 78%)}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -91,6 +91,14 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
 <body>
 <main>
 <section id="menu" class="menu">
+  <div class="profile-area">
+    <button id="profileToggle" class="profile-trigger" type="button" aria-expanded="false" aria-controls="profilePopup"><span class="avatar">👤</span><span id="activeProfileName">Player 1</span> ▾</button>
+    <div id="profilePopup" class="profile-popup" hidden>
+      <h3>CHOOSE PROFILE</h3>
+      <div id="profileList" class="profile-list"></div>
+      <button id="addProfile" class="profile-add" type="button">＋ CREATE PROFILE</button>
+    </div>
+  </div>
   <div class="tagline">THE GRID IS YOURS</div>
   <h1>TURBO RACE MASTER</h1>
   <p class="sub">PICK A MODE. START YOUR ENGINE. TAKE THE FLAG.</p>
@@ -174,6 +182,17 @@ function renderMissions(){const d=missionData();$('missionWallet').textContent=w
 function statNumber(key){try{return +(localStorage.getItem(key)||0)}catch(e){return 0}}
 function addStat(key,n=1){try{localStorage.setItem(key,String(statNumber(key)+n))}catch(e){}}
 function renderTrophies(){const total=statNumber('trm_total_coins_earned'),best=getBest(),races=statNumber('trm_circuit_wins'),carsOwned=unlocked().length;const items=[['First Steps','Collect your first coin',total>=1,total+'/1 coins'],['Coin Hoarder','Collect 100 coins',total>=100,total+'/100 coins'],['Long Distance','Reach 1,000 metres in Endless Dodge',best>=1000,best+'/1,000 m'],['Road Legend','Reach 5,000 metres in Endless Dodge',best>=5000,best+'/5,000 m'],['First Finish','Complete a Circuit Race',races>=1,races+'/1 races'],['Champion','Complete 10 Circuit Races',races>=10,races+'/10 races'],['Collector','Unlock 3 different cars',carsOwned>=3,carsOwned+'/3 cars']];$('trophyList').innerHTML='';items.forEach(([name,desc,earned,progress])=>{const card=document.createElement('article');card.className='trophy-card';card.innerHTML='<h3>'+(earned?'🏆 ':'🔒 ')+name+'</h3><p>'+desc+'</p><div class="'+(earned?'trophy-earned':'trophy-locked')+'">'+(earned?'TROPHY EARNED':'IN PROGRESS')+'</div><p>'+progress+'</p>';$('trophyList').appendChild(card)})}
+const PROFILE_KEY='trm_profiles',ACTIVE_PROFILE_KEY='trm_active_profile';
+function loadProfiles(){try{const p=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null');return Array.isArray(p)&&p.length?p:[{id:'default',name:'Player 1'}]}catch(e){return [{id:'default',name:'Player 1'}]}}
+let profiles=loadProfiles(),activeProfileId='default';
+try{activeProfileId=localStorage.getItem(ACTIVE_PROFILE_KEY)||profiles[0].id}catch(e){activeProfileId=profiles[0].id}
+if(!profiles.some(p=>p.id===activeProfileId))activeProfileId=profiles[0].id;
+function saveProfiles(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profiles));localStorage.setItem(ACTIVE_PROFILE_KEY,activeProfileId)}catch(e){}}
+function renderProfiles(){const active=profiles.find(p=>p.id===activeProfileId)||profiles[0];$('activeProfileName').textContent=active.name;$('profileList').innerHTML='';profiles.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='profile-choice'+(p.id===activeProfileId?' active':'');const avatar=document.createElement('span');avatar.className='avatar';avatar.textContent='👤';const name=document.createElement('span');name.textContent=p.name;const mark=document.createElement('b');mark.textContent=p.id===activeProfileId?'✓':'';b.append(avatar,name,mark);b.addEventListener('click',()=>{activeProfileId=p.id;saveProfiles();renderProfiles();$('profilePopup').hidden=true;$('profileToggle').setAttribute('aria-expanded','false')});$('profileList').appendChild(b)})}
+$('profileToggle').addEventListener('click',()=>{const open=$('profilePopup').hidden;$('profilePopup').hidden=!open;$('profileToggle').setAttribute('aria-expanded',String(open));if(open)renderProfiles()});
+$('addProfile').addEventListener('click',()=>{if(profiles.length>=10){alert('You can create up to 10 profiles.');return}const name=prompt('What should this profile be called?');if(!name||!name.trim())return;const clean=name.trim().slice(0,20);if(profiles.some(p=>p.name.toLowerCase()===clean.toLowerCase())){alert('That profile name already exists.');return}const p={id:'p'+Date.now().toString(36),name:clean};profiles.push(p);activeProfileId=p.id;saveProfiles();renderProfiles()});
+document.addEventListener('click',e=>{if(!$('profilePopup').hidden&&!e.target.closest('.profile-area')){$('profilePopup').hidden=true;$('profileToggle').setAttribute('aria-expanded','false')}});
+renderProfiles();
 function showMenuScreen(id,render){['menu','garageScreen','missionsScreen','trophyScreen'].forEach(x=>$(x).hidden=true);$(id).hidden=false;if(render)render()}
 
 const garage=[{name:'Starter',cost:0,color:'#f04444',speed:1,boost:1},{name:'Blue Bolt',cost:150,color:'#328cff',speed:1.04,boost:1.25},{name:'Gold Rush',cost:350,color:'#f2d33e',speed:1.08,boost:1.5},{name:'Emerald GT',cost:600,color:'#38c878',speed:1.16,boost:1.15}];
