@@ -162,6 +162,7 @@ const tracks = [
 let colours=['#f04444','#328cff'], cars=[], keys=Object.create(null), running=false, paused=false, raf=0, last=0, track;
 let endless=false, lane=1, obstacles=[], coins=[], endlessTime=0, spawnTimer=0, coinTimer=0, endlessDistance=0, endlessSpeed=2.8, nitro=100, nitroActive=false, nitroTime=0, coinCount=0, selectedCar=0;
 let customColors=['#f04444','#328cff','#f2d33e','#38c878'];
+let missionDistanceCarry=0;
 const missionDefs=[{id:'coins',title:'Coin Collector',desc:'Collect 5 coins in Endless Dodge.',goal:5,reward:25,unit:'coins'},{id:'distance',title:'Road Runner',desc:'Travel 1,000 metres in Endless Dodge.',goal:1000,reward:40,unit:'m'},{id:'circuit',title:'Race Finisher',desc:'Finish a Circuit Race.',goal:1,reward:50,unit:'race'}];
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function missionData(){let d;try{d=JSON.parse(localStorage.getItem('trm_daily_missions')||'null')}catch(e){}if(!d||d.day!==dayKey()){d={day:dayKey(),progress:{coins:0,distance:0,circuit:0},claimed:[]};try{localStorage.setItem('trm_daily_missions',JSON.stringify(d))}catch(e){}}return d}
@@ -260,7 +261,7 @@ function control(c){
 }
 function update(dt){
  if(endless){
-  endlessTime+=dt/1000;const boostFactor=nitroActive?1.65*garage[selectedCar].boost:1;endlessDistance+=endlessSpeed*boostFactor*garage[selectedCar].speed*dt/1000*12;recordMission('distance',endlessSpeed*boostFactor*garage[selectedCar].speed*dt/1000*12);spawnTimer+=dt;coinTimer+=dt;
+  endlessTime+=dt/1000;const boostFactor=nitroActive?1.65*garage[selectedCar].boost:1;endlessDistance+=endlessSpeed*boostFactor*garage[selectedCar].speed*dt/1000*12;missionDistanceCarry+=endlessSpeed*boostFactor*garage[selectedCar].speed*dt/1000*12;if(missionDistanceCarry>=10){const earned=Math.floor(missionDistanceCarry/10)*10;missionDistanceCarry-=earned;recordMission('distance',earned);}spawnTimer+=dt;coinTimer+=dt;
   if(nitroActive){nitro=Math.max(0,nitro-25*dt/1000);nitroTime+=dt/1000;const boostDuration=selectedCar===2?3.2:2.4;if(nitro<=0||nitroTime>=boostDuration){nitroActive=false;$('boostBtn').textContent='⚡ NITRO (SPACE)';}}else nitro=Math.min(100,nitro+8*dt/1000);
   if(spawnTimer>Math.max(550,1600-endlessTime*18)){spawnTimer=0;obstacles.push({lane:Math.floor(Math.random()*3),y:-45,type:Math.random()<.52?'barrel':'spikes'});}
   if(coinTimer>900){coinTimer=0;coins.push({lane:Math.floor(Math.random()*3),y:-20});}
@@ -292,7 +293,7 @@ function frame(ts){
  if(running)raf=requestAnimationFrame(frame);
 }
 function start(){
- endless=$('mode').value==='endless';if(endless){lane=1;obstacles=[];coins=[];endlessTime=0;spawnTimer=0;coinTimer=0;endlessDistance=0;endlessSpeed=2.8;nitro=100;nitroActive=false;nitroTime=0;coinCount=0;$('boostBtn').style.display='inline-block';}else{$('boostBtn').style.display='none';setup();}$('menu').hidden=true;$('race').style.display='flex';
+ endless=$('mode').value==='endless';if(endless){lane=1;obstacles=[];coins=[];endlessTime=0;spawnTimer=0;coinTimer=0;endlessDistance=0;missionDistanceCarry=0;endlessSpeed=2.8;nitro=100;nitroActive=false;nitroTime=0;coinCount=0;$('boostBtn').style.display='inline-block';}else{$('boostBtn').style.display='none';setup();}$('menu').hidden=true;$('race').style.display='flex';
  $('help').textContent=endless?'Dodge brown barrels and red spikes! A/D or arrow keys to switch lanes. Survive as long as possible.':'P1: WASD · P2: Arrow keys · Complete the required laps to win.';
  $('p2info').hidden=+$('players').value!==2;running=true;paused=false;
  $('status').textContent=endless?'Survive!':'Racing';$('pause').textContent='⏸ Pause';$('boostBtn').textContent='⚡ NITRO (SPACE)';
