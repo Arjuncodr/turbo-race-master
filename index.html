@@ -109,7 +109,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
     <label class="panel">Players<select id="players"><option value="1">1 player</option><option value="2">2 players</option></select></label>
     <label class="panel">Computer bots<select id="bots"><option value="0">0 bots</option><option value="1">1 bot</option><option value="2">2 bots</option></select></label>
     <select id="mode" hidden aria-hidden="true"><option value="race">Circuit Race</option><option value="endless">Endless Dodge</option></select>
-    <label class="panel">Track<select id="track"><option value="0">Grand Prix</option><option value="1">Desert Run</option><option value="2">Forest Run</option></select></label>
+    <label class="panel">Track<select id="track"><option value="0">Grand Prix</option><option value="1">Desert Run</option><option value="2">Forest Run</option><option value="3">🌃 City Streets</option></select></label>
     <label class="panel">Race laps<select id="laps"><option>3</option><option>5</option><option>8</option></select></label>
   </div>
   <div class="grid" style="margin-top:10px">
@@ -157,7 +157,9 @@ const tracks = [
  // Desert Run: offset hairpin section and a diagonal return; deliberately not oval-shaped.
  [{x:120,y:440},{x:250,y:330},{x:250,y:170},{x:390,y:100},{x:560,y:150},{x:740,y:120},{x:770,y:270},{x:650,y:390},{x:500,y:470},{x:350,y:400},{x:190,y:500}],
  // Forest Run: alternating diagonals with a long top straight and a tighter lower section.
- [{x:130,y:170},{x:320,y:170},{x:450,y:250},{x:620,y:190},{x:760,y:300},{x:650,y:460},{x:480,y:390},{x:350,y:500},{x:180,y:410},{x:260,y:280}]
+ [{x:130,y:170},{x:320,y:170},{x:450,y:250},{x:620,y:190},{x:760,y:300},{x:650,y:460},{x:480,y:390},{x:350,y:500},{x:180,y:410},{x:260,y:280}],
+ // City Streets: tight downtown loop with two fast straights and a sweeping riverside bend.
+ [{x:110,y:500},{x:110,y:340},{x:190,y:270},{x:190,y:115},{x:360,y:115},{x:445,y:205},{x:620,y:205},{x:760,y:115},{x:810,y:190},{x:810,y:390},{x:690,y:485},{x:510,y:485},{x:410,y:390},{x:250,y:450}]
 ];
 let colours=['#f04444','#328cff'], cars=[], keys=Object.create(null), running=false, paused=false, raf=0, last=0, track;
 let endless=false, lane=1, obstacles=[], coins=[], endlessTime=0, spawnTimer=0, coinTimer=0, endlessDistance=0, endlessSpeed=2.8, nitro=100, nitroActive=false, nitroTime=0, coinCount=0, selectedCar=0;
@@ -206,10 +208,17 @@ function setup(){
  }
 }
 function drawTrack(){
- ctx.fillStyle='#347847';ctx.fillRect(0,0,900,600);
+ const city=track===tracks[3];
+ if(city){
+  const sky=ctx.createLinearGradient(0,0,0,600);sky.addColorStop(0,'#101d35');sky.addColorStop(1,'#26364a');ctx.fillStyle=sky;ctx.fillRect(0,0,900,600);
+  // Downtown blocks, lit windows and street-side details.
+  const blocks=[[18,28,92,115],[235,20,105,105],[390,18,90,115],[555,20,95,105],[785,25,95,120],[20,205,105,92],[340,355,75,95],[745,275,125,80],[25,535,110,55],[775,520,105,65],[430,20,75,75],[570,510,90,75]];
+  blocks.forEach(([x,y,w,h],i)=>{ctx.fillStyle=i%2?'#26384d':'#1b2a3d';ctx.fillRect(x,y,w,h);ctx.fillStyle='#51657b';ctx.fillRect(x+5,y+5,w-10,5);for(let wy=y+17;wy<y+h-8;wy+=18)for(let wx=x+10;wx<x+w-8;wx+=17){ctx.fillStyle=((Math.floor(wx/17)+Math.floor(wy/18)+i)%3)?'#e8bd65':'#6b9fbd';ctx.globalAlpha=.75;ctx.fillRect(wx,wy,7,9);ctx.globalAlpha=1;}});
+  ctx.fillStyle='#d7e5ef';ctx.globalAlpha=.45;for(let x=0;x<900;x+=90){ctx.fillRect(x,0,2,600)}ctx.globalAlpha=1;
+ }else{ctx.fillStyle='#347847';ctx.fillRect(0,0,900,600);}
  // Zoom the same circuit geometry to use more of the game view.
  ctx.save();ctx.translate(450,300);ctx.scale(1.06,1.06);ctx.translate(-450,-300);
- for(let i=0;i<34;i++){
+ if(!city)for(let i=0;i<34;i++){
   const x=(i*193+75)%900,y=(i*127+40)%600;
   if(track.every(p=>distance(p,{x,y})>105)){
    ctx.fillStyle='#69452e';ctx.fillRect(x-3,y,6,13);ctx.fillStyle='#174d30';ctx.beginPath();ctx.arc(x,y-5,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#23623a';ctx.beginPath();ctx.arc(x-5,y-9,8,0,Math.PI*2);ctx.fill();
@@ -219,6 +228,10 @@ function drawTrack(){
  ctx.lineJoin='round';ctx.lineCap='round';path();ctx.strokeStyle='#ddd';ctx.lineWidth=112;ctx.stroke();
  path();ctx.strokeStyle='#343a40';ctx.lineWidth=100;ctx.stroke();
  path();ctx.strokeStyle='#eee';ctx.lineWidth=3;ctx.setLineDash([18,18]);ctx.stroke();ctx.setLineDash([]);
+ if(city){
+  // Street lamps and lane-side neon markers.
+  for(let x=35;x<900;x+=150){ctx.strokeStyle='#8298ad';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,40);ctx.lineTo(x,85);ctx.lineTo(x+17,85);ctx.stroke();ctx.fillStyle='#ffe39a';ctx.shadowColor='#ffe39a';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(x+17,85,5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}
+ }
  const p=track[0];ctx.save();ctx.translate(p.x,p.y);ctx.rotate(tangent(0));
  for(let j=0;j<10;j++){ctx.fillStyle=j%2?'#111':'#fff';ctx.fillRect(-5,-49+j*10,10,10)}
  ctx.restore();ctx.restore();
