@@ -190,7 +190,7 @@ if(!profiles.some(p=>p.id===activeProfileId))activeProfileId=profiles[0].id;
 // Give every profile its own local save. Older shared progress is moved to Profile 1.
 const profileSaveKeys=['trm_daily_missions','trm_coins','trm_cars','trm_endless_best','trm_endless_scores','trm_total_coins_earned','trm_circuit_wins'];
 const rawGetItem=Storage.prototype.getItem,rawSetItem=Storage.prototype.setItem,rawRemoveItem=Storage.prototype.removeItem;
-const profileStorageKey=(key)=>key.startsWith('trm_')&&!['trm_profiles','trm_active_profile'].includes(key)?'trm_profile_'+profiles[0].id+'_'+key:key;
+const profileStorageKey=(key)=>key.startsWith('trm_')&&!['trm_profiles','trm_active_profile'].includes(key)?'trm_profile_'+activeProfileId+'_'+key:key;
 try{profileSaveKeys.forEach(key=>{const old=rawGetItem.call(localStorage,key),target='trm_profile_'+profiles[0].id+'_'+key;if(old!==null&&rawGetItem.call(localStorage,target)===null)rawSetItem.call(localStorage,target,old);if(old!==null)rawRemoveItem.call(localStorage,key)})}catch(e){}
 Storage.prototype.getItem=function(key){return rawGetItem.call(this,profileStorageKey(String(key)))};
 Storage.prototype.setItem=function(key,value){return rawSetItem.call(this,profileStorageKey(String(key)),String(value))};
