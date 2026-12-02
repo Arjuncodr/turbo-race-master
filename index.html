@@ -116,6 +116,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
     </div>
   </div>
   <details class="version-area"><summary class="version-trigger">VER</summary><div class="version-popup">Version 2.1</div></details>
+  <button id="openSettings" class="profile-trigger settings-trigger" type="button">⚙ SETTINGS</button>
   <div class="home-brand"><div class="tagline">THE GRID IS YOURS</div><h1>TURBO RACE MASTER</h1><p>CHOOSE YOUR DESTINATION</p></div>
   <div class="home-section-title">YOUR GARAGE &amp; PROGRESS</div>
   <div class="home-feature-grid">
@@ -130,6 +131,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
      <button class="home-card game-card" type="button" data-game="levels"><span>🏆</span><strong>LEVELS</strong><small>Race through a campaign of tracks, beat rivals and unlock each new challenge</small><b>PLAY LEVELS →</b></button>
   </div>
 </section>
+<section id="settingsScreen" class="garage-screen" hidden><header class="garage-head"><div><h2>⚙️ SETTINGS</h2><p>Adjust your game sound.</p></div></header><div class="panel settings-panel"><label for="soundVolume"><b>🔊 SOUND VOLUME</b><strong><span id="soundVolumeValue">100</span>%</strong></label><input id="soundVolume" type="range" min="0" max="100" step="1" value="100"><div class="settings-range-labels"><span>0 · Mute</span><span>100 · Maximum</span></div></div><button id="settingsBack" style="width:100%;margin-top:14px">← BACK TO HOME</button></section>
 <section id="menu" class="menu" hidden>
 
   <div class="tagline">THE GRID IS YOURS</div>
@@ -241,7 +243,14 @@ $('profileToggle').addEventListener('click',()=>{const open=$('profilePopup').hi
 $('addProfile').addEventListener('click',()=>{if(profiles.length>=10){alert('You can create up to 10 profiles.');return}const name=prompt('What should this profile be called?');if(!name||!name.trim())return;const clean=name.trim().slice(0,20);if(profiles.some(p=>p.name.toLowerCase()===clean.toLowerCase())){alert('That profile name already exists.');return}const p={id:'p'+Date.now().toString(36),name:clean};profiles.push(p);activeProfileId=p.id;saveProfiles();renderProfiles()});
 document.addEventListener('click',e=>{if(!$('profilePopup').hidden&&!e.target.closest('.profile-area')){$('profilePopup').hidden=true;$('profileToggle').setAttribute('aria-expanded','false')}});
 renderProfiles();
-function showMenuScreen(id,render){['homeScreen','menu','garageScreen','missionsScreen','trophyScreen','levelsScreen'].forEach(x=>$(x).hidden=true);$(id).hidden=false;if(render)render()}
+function showMenuScreen(id,render){['homeScreen','menu','garageScreen','missionsScreen','trophyScreen','levelsScreen','settingsScreen'].forEach(x=>$(x).hidden=true);$(id).hidden=false;if(render)render()}
+ let soundVolume=100;try{soundVolume=Math.max(0,Math.min(100,Number(localStorage.getItem('trm_sound_volume')??100)))}catch(e){}
+ let audioContext=null,masterGain=null;
+ function playSound(freq=440,duration=.12,wave='sine'){if(soundVolume<=0)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audioContext){audioContext=new AC();masterGain=audioContext.createGain();masterGain.connect(audioContext.destination)}if(audioContext.state==='suspended')audioContext.resume();masterGain.gain.setTargetAtTime(soundVolume/100*.12,audioContext.currentTime,.01);const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type=wave;osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.5,audioContext.currentTime+.015);gain.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+duration);osc.connect(gain);gain.connect(masterGain);osc.start();osc.stop(audioContext.currentTime+duration+.02)}catch(e){}}
+ $('soundVolume').value=soundVolume;$('soundVolumeValue').textContent=soundVolume;
+ $('soundVolume').addEventListener('input',e=>{soundVolume=+e.target.value;$('soundVolumeValue').textContent=soundVolume;try{localStorage.setItem('trm_sound_volume',String(soundVolume))}catch(err){}if(masterGain)masterGain.gain.setTargetAtTime(soundVolume/100*.12,audioContext.currentTime,.01)});
+ $('openSettings').addEventListener('click',()=>showMenuScreen('settingsScreen'));
+ $('settingsBack').addEventListener('click',()=>showMenuScreen('homeScreen'));
 
 function unlockedLevel(){return Math.max(1,Math.min(levelDefs.length,Number(localStorage.getItem('trm_levels_unlocked')||1)))}
 function completedLevels(){try{return JSON.parse(localStorage.getItem('trm_levels_completed')||'[]')}catch(e){return []}}
@@ -272,7 +281,7 @@ function nearest(c){
  return {d:best,idx,t:tbest};
 }
 function setup(){
- track=tracks[+$('track').value];levelHazards=[];if(levelGame){for(let i=2;i<track.length;i+=2)levelHazards.push({type:levelHazards.length%2?'barrel':'spikes',segment:i,t:.42});}
+ track=tracks[+$('track').value];levelHazards=[];if(levelGame){for(let i=1;i<track.length;i+=2)levelHazards.push({type:levelHazards.length%2?'barrel':'spikes',segment:i,t:.5});}
  const a=track[0],ang=tangent(0),nx=-Math.sin(ang),ny=Math.cos(ang);
  const humans=+$('players').value,bots=+$('bots').value;cars=[];
  for(let i=0;i<humans+bots;i++){
@@ -332,7 +341,7 @@ function drawEndless(){
  const px=270+lane*120+60,py=505;ctx.fillStyle='#171b20';ctx.fillRect(px-21,py-29,10,17);ctx.fillRect(px+11,py-29,10,17);ctx.fillRect(px-21,py+12,10,17);ctx.fillRect(px+11,py+12,10,17);ctx.fillStyle=customColors[selectedCar]||garage[selectedCar].color;ctx.beginPath();ctx.moveTo(px,py-40);ctx.lineTo(px+18,py-20);ctx.lineTo(px+17,py+24);ctx.lineTo(px,py+34);ctx.lineTo(px-17,py+24);ctx.lineTo(px-18,py-20);ctx.closePath();ctx.fill();ctx.fillStyle='#b9d8e8';ctx.fillRect(px-7,py-9,14,16);
  ctx.fillStyle='#fff';ctx.font='bold 20px system-ui';ctx.fillText('DISTANCE  '+Math.floor(endlessDistance)+' m',24,38);ctx.fillText('BEST  '+getBest()+' m',24,68);ctx.fillText('🪙 COINS  '+coinCount+' (TOTAL '+wallet()+')',24,98);ctx.fillText('SPEED  '+Math.round(endlessSpeed*10*garage[selectedCar].speed)+' km/h',24,124);
 }
-function drawLevelHazards(){if(!levelGame)return;levelHazards.forEach(h=>{const a=track[h.segment],b=track[(h.segment+1)%track.length],x=a.x+(b.x-a.x)*h.t,y=a.y+(b.y-a.y)*h.t,ang=Math.atan2(b.y-a.y,b.x-a.x);ctx.save();ctx.translate(x,y);ctx.rotate(ang);if(h.type==='barrel'){ctx.fillStyle='#8a4b22';ctx.beginPath();ctx.ellipse(0,0,22,15,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e0a064';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-10,-12);ctx.lineTo(-10,12);ctx.moveTo(10,-12);ctx.lineTo(10,12);ctx.stroke();}else{ctx.fillStyle='#d62839';ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(-21,18);ctx.lineTo(21,18);ctx.closePath();ctx.fill();ctx.fillStyle='#ff8790';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(-7,9);ctx.lineTo(7,9);ctx.closePath();ctx.fill();}ctx.restore();});}
+function drawLevelHazards(){if(!levelGame)return;ctx.save();applyCamera();levelHazards.forEach(h=>{const a=track[h.segment],b=track[(h.segment+1)%track.length],x=a.x+(b.x-a.x)*h.t,y=a.y+(b.y-a.y)*h.t,ang=Math.atan2(b.y-a.y,b.x-a.x);ctx.save();ctx.translate(x,y);ctx.rotate(ang);if(h.type==='barrel'){ctx.fillStyle='#8a4b22';ctx.beginPath();ctx.ellipse(0,0,22,15,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e0a064';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-10,-12);ctx.lineTo(-10,12);ctx.moveTo(10,-12);ctx.lineTo(10,12);ctx.stroke();}else{ctx.fillStyle='#d62839';ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(-21,18);ctx.lineTo(21,18);ctx.closePath();ctx.fill();ctx.fillStyle='#ff8790';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(-7,9);ctx.lineTo(7,9);ctx.closePath();ctx.fill();}ctx.restore();});ctx.restore();}
 function draw(){
  syncNitroButtons();
  if(endless){drawEndless();return;}
@@ -355,7 +364,7 @@ function update(dt){
     if(spawnTimer>Math.max(550,1600-endlessTime*18)){spawnTimer=0;obstacles.push({lane:Math.floor(Math.random()*3),y:-45,type:Math.random()<.52?'barrel':'spikes'});}
   if(coinTimer>900){coinTimer=0;coins.push({lane:Math.floor(Math.random()*3),y:-20});}
   obstacles.forEach(o=>o.y+=endlessSpeed*dt/16);obstacles=obstacles.filter(o=>o.y<660);coins.forEach(o=>o.y+=endlessSpeed*dt/16);coins=coins.filter(o=>o.y<660);
-  for(const coin of [...coins]){if(coin.lane===lane&&Math.abs(coin.y-505)<34){coins=coins.filter(c=>c!==coin);coinCount++;try{localStorage.setItem('trm_coins',String(wallet()+1))}catch(e){}addStat('trm_total_coins_earned');recordMission('coins',1);renderGarage();}}
+  for(const coin of [...coins]){if(coin.lane===lane&&Math.abs(coin.y-505)<34){coins=coins.filter(c=>c!==coin);coinCount++;playSound(880,.08,'sine');try{localStorage.setItem('trm_coins',String(wallet()+1))}catch(e){}addStat('trm_total_coins_earned');recordMission('coins',1);renderGarage();}}
   for(const o of obstacles){if(o.lane===lane&&Math.abs(o.y-505)<42){saveScore(endlessDistance);running=false;const medal=medalFor(endlessDistance);$('status').textContent='💥 Crash! '+Math.floor(endlessDistance)+' m'+(medal?' · '+medal+' medal':'')+' · Best '+getBest()+' m';draw();return;}}
   endlessSpeed=Math.min(9.5,2.8+endlessTime*.16);return;
  }
@@ -387,7 +396,7 @@ function activateNitro(player){
  if(!running||paused||endless)return;
  const c=cars.find(x=>x.human&&x.player===player);
  if(!c||c.done||c.nitro<20||c.nitroActive)return;
- c.nitro-=20;c.nitroTime=0;c.nitroActive=true;syncNitroButtons();
+ c.nitro-=20;c.nitroTime=0;c.nitroActive=true;playSound(760,.22,'sawtooth');syncNitroButtons();
 }
 function syncNitroButtons(){
  const update=(id,player,key)=>{
