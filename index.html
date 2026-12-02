@@ -79,7 +79,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
 #start{background:#f1f2f4;color:#101318;border:2px solid #fff;font-weight:1000;letter-spacing:.08em}
 #start:hover{background:#fff}
 .garage-cars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.garage-car{padding:10px;text-align:left;background:#202a34;border:1px solid #87929e;border-radius:10px}.garage-car.selected{border:2px solid #a5f4d9;background:#1b5145}.garage-car:disabled{opacity:.75;cursor:default}.garage-car strong,.garage-car small{display:block}.garage-car small{color:#c4ced7;margin-top:3px}
-.boost-btn{background:#087eeb!important;border-color:#8ad2ff!important;font-weight:900}#boostBtn{display:none}
+.boost-btn{background:#087eeb!important;border-color:#8ad2ff!important;font-weight:900}#boostBtn,#boostBtn2{display:none}
 .mission-list,.trophy-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mission-card,.trophy-card{background:#111b25;border:1px solid #ffffff35;border-radius:12px;padding:16px}.mission-card h3,.trophy-card h3{margin:0 0 7px}.mission-card p,.trophy-card p{color:#bac6d0;margin:6px 0}.progress-track{height:10px;background:#293743;border-radius:20px;overflow:hidden;margin:10px 0}.progress-track i{display:block;height:100%;background:linear-gradient(90deg,#16a77c,#8af0c9)}.mission-reward{font-weight:900;color:#ffd44b}.trophy-earned{color:#8af0c9;font-weight:900}.trophy-locked{color:#9aa7b2}@media(max-width:620px){.mission-list,.trophy-list{grid-template-columns:1fr}}.garage-screen{min-height:75vh;padding:20px;border-radius:18px;background:linear-gradient(145deg,#0b1118,#202a34);border:1px solid #ffffff30}.garage-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.garage-head h2{margin:0;font-size:clamp(1.4rem,4vw,2.3rem)}.garage-head p{margin:5px 0;color:#aebbc7}.wallet{padding:10px 14px;background:#1b2835;border:1px solid #d5a82b;border-radius:12px;font-weight:900;color:#ffd44b}.garage-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}.garage-preview{text-align:center;padding:20px}.preview-car{display:flex;align-items:center;justify-content:center;height:180px;margin:5px auto;font-size:100px;filter:drop-shadow(0 16px 12px #0008)}.garage-preview h2{margin:4px 0}.garage-details h3{font-size:.95rem;letter-spacing:.12em;margin:8px 0 14px}.stat-row{margin:12px 0}.stat-row label{display:flex;justify-content:space-between;color:#d5dee6;font-size:.85rem}.stat-bar{height:10px;background:#273541;border-radius:20px;overflow:hidden;margin-top:6px}.stat-bar i{display:block;height:100%;background:linear-gradient(90deg,#24b48a,#6ce7c4);border-radius:20px}.garage-details{padding:18px}.garage-screen .garage-car{min-height:58px}.garage-colors button{margin:4px}@media(max-width:620px){.garage-layout{grid-template-columns:1fr}.garage-head{align-items:flex-start}.preview-car{height:130px;font-size:76px}}
 @media(max-width:620px){.hero{min-height:205px}.hero-copy{padding:12px 76px}.flag{background-size:17px 17px}.mode-picks{grid-template-columns:1fr 1fr}.mode-card{padding:11px 9px}.f1car{transform:scale(.88)}}
 
@@ -165,7 +165,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
     <h3>⚡ HOW TO PLAY ENDLESS DODGE</h3>
     <p>Dodge the spikes and rolling barrels, collect the coins, and keep moving!</p>
     <p>As the game goes on, the barrels and spikes will come towards you faster, so test your speedy skills and see how far you can survive.</p>
-    <p><b>Controls:</b> Press <b>A</b> or <b>←</b> to move left. Press <b>D</b> or <b>→</b> to move right. Collect coins to earn rewards and use <b>Space</b> or the NITRO button for a speed boost.</p>
+    <p><b>Controls:</b> Press <b>A</b> or <b>←</b> to move left. Press <b>D</b> or <b>→</b> to move right. Collect coins to earn rewards. The hazards get faster the longer you survive!</p>
   </div>
   <button id="start">🏎️ START RACE</button>
   <button id="gameSetupBack" type="button" style="width:100%;margin-top:9px">← BACK TO HOME</button>
@@ -177,7 +177,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
 <section id="race">
   <div class="racebar"><strong>🏁 TURBO RACE MASTER</strong><span id="status">Racing</span></div>
   <canvas id="screen" width="900" height="600" aria-label="Top-down racing track"></canvas>
-  <div class="actions"><button id="boostBtn" class="boost-btn">⚡ NITRO (SPACE)</button><button id="pause">⏸ Pause</button><button id="restart">↻ Restart</button><button id="back">Main menu</button></div>
+  <div class="actions"><button id="boostBtn" class="boost-btn">⚡ P1 NITRO (SPACE)</button><button id="boostBtn2" class="boost-btn">⚡ P2 NITRO (ENTER)</button><button id="pause">⏸ Pause</button><button id="restart">↻ Restart</button><button id="back">Main menu</button></div>
   <div class="stats">
     <div class="panel"><b>Player 1</b><div id="p1info" class="muted">Ready</div></div>
     <div class="panel" id="p2info" hidden><b>Player 2</b><div id="p2stats" class="muted">Ready</div></div>
@@ -201,7 +201,7 @@ const tracks = [
  [{x:110,y:500},{x:110,y:340},{x:190,y:270},{x:190,y:115},{x:360,y:115},{x:445,y:205},{x:620,y:205},{x:760,y:115},{x:810,y:190},{x:810,y:390},{x:690,y:485},{x:510,y:485},{x:410,y:390},{x:250,y:450}]
 ];
 let colours=['#f04444','#328cff'], cars=[], keys=Object.create(null), running=false, paused=false, raf=0, last=0, track;
-let endless=false, lane=1, obstacles=[], coins=[], endlessTime=0, spawnTimer=0, coinTimer=0, endlessDistance=0, endlessSpeed=2.8, nitro=100, nitroActive=false, nitroTime=0, coinCount=0, selectedCar=0;
+let endless=false, lane=1, obstacles=[], coins=[], endlessTime=0, spawnTimer=0, coinTimer=0, endlessDistance=0, endlessSpeed=2.8, coinCount=0, selectedCar=0;
 let customColors=['#f04444','#328cff','#f2d33e','#38c878'];
 let missionDistanceCarry=0;
 const missionDefs=[{id:'coins',title:'Coin Collector',desc:'Collect 5 coins in Endless Dodge.',goal:5,reward:25,unit:'coins'},{id:'distance',title:'Road Runner',desc:'Travel 1,000 metres in Endless Dodge.',goal:1000,reward:40,unit:'m'},{id:'circuit',title:'Race Finisher',desc:'Finish a Circuit Race.',goal:1,reward:50,unit:'race'}];
@@ -262,7 +262,7 @@ function setup(){
  const a=track[0],ang=tangent(0),nx=-Math.sin(ang),ny=Math.cos(ang);
  const humans=+$('players').value,bots=+$('bots').value;cars=[];
  for(let i=0;i<humans+bots;i++){
-  cars.push({x:a.x-Math.cos(ang)*Math.floor(i/2)*35-nx*(i%2)*26,y:a.y-Math.sin(ang)*Math.floor(i/2)*35-ny*(i%2)*26,angle:ang,speed:0,color:i<humans?colours[i]:['#f2d33e','#38c878'][i-humans],human:i<humans,player:i,lap:0,checkpoint:0,done:false});
+  cars.push({x:a.x-Math.cos(ang)*Math.floor(i/2)*35-nx*(i%2)*26,y:a.y-Math.sin(ang)*Math.floor(i/2)*35-ny*(i%2)*26,angle:ang,speed:0,color:i<humans?colours[i]:['#f2d33e','#38c878'][i-humans],human:i<humans,player:i,lap:0,checkpoint:0,done:false,nitro:100,nitroActive:false,nitroTime:0});
  }
 }
 function drawTrack(){
@@ -299,6 +299,7 @@ function drawCar(c){
  ctx.translate(c.x,c.y);ctx.scale(1.12,1.12);
  // Car artwork's nose points up locally; this 90° offset aligns it with its movement vector.
  ctx.rotate(c.angle+Math.PI/2);
+ if(c.nitroActive){ctx.shadowColor='#36caff';ctx.shadowBlur=18;ctx.fillStyle='#33caff';ctx.beginPath();ctx.moveTo(-7,22);ctx.lineTo(-4,42);ctx.lineTo(0,34);ctx.lineTo(4,42);ctx.lineTo(7,22);ctx.closePath();ctx.fill();ctx.shadowBlur=0;}
  ctx.fillStyle='#10151a';[[-14,-23],[6,-23],[-14,13],[6,13]].forEach(([x,y])=>ctx.fillRect(x,y,8,17));
  ctx.fillStyle=c.color;ctx.beginPath();ctx.moveTo(0,-32);ctx.lineTo(5,-20);ctx.lineTo(8,-8);ctx.lineTo(7,20);ctx.lineTo(0,27);ctx.lineTo(-7,20);ctx.lineTo(-8,-8);ctx.lineTo(-5,-20);ctx.closePath();ctx.fill();
  ctx.fillStyle='#151c24';ctx.fillRect(-15,-21,30,4);ctx.fillRect(-17,21,34,5);
@@ -313,13 +314,14 @@ function drawEndless(){
  coins.forEach(o=>{const x=270+o.lane*120+60,y=o.y;ctx.fillStyle='#ffd32b';ctx.strokeStyle='#fff3a3';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#a76a00';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('$',x,y+5);ctx.textAlign='left';});
  obstacles.forEach(o=>{const x=270+o.lane*120+60,y=o.y;if(o.type==='barrel'){ctx.fillStyle='#7a431f';ctx.fillRect(x-20,y-24,40,48);ctx.fillStyle='#b36b31';ctx.fillRect(x-17,y-17,34,34);ctx.fillStyle='#542c14';ctx.fillRect(x-20,y-8,40,8);ctx.fillRect(x-20,y+12,40,7);ctx.strokeStyle='#d39458';ctx.lineWidth=3;ctx.strokeRect(x-20,y-24,40,48);}else{ctx.fillStyle='#c82333';ctx.beginPath();ctx.moveTo(x,y-25);ctx.lineTo(x-23,y+21);ctx.lineTo(x+23,y+21);ctx.closePath();ctx.fill();ctx.fillStyle='#ff6666';ctx.beginPath();ctx.moveTo(x,y-17);ctx.lineTo(x-8,y+12);ctx.lineTo(x+8,y+12);ctx.closePath();ctx.fill();ctx.fillStyle='#7b101d';ctx.fillRect(x-25,y+19,50,7);}});
  const px=270+lane*120+60,py=505;ctx.fillStyle='#171b20';ctx.fillRect(px-21,py-29,10,17);ctx.fillRect(px+11,py-29,10,17);ctx.fillRect(px-21,py+12,10,17);ctx.fillRect(px+11,py+12,10,17);ctx.fillStyle=customColors[selectedCar]||garage[selectedCar].color;ctx.beginPath();ctx.moveTo(px,py-40);ctx.lineTo(px+18,py-20);ctx.lineTo(px+17,py+24);ctx.lineTo(px,py+34);ctx.lineTo(px-17,py+24);ctx.lineTo(px-18,py-20);ctx.closePath();ctx.fill();ctx.fillStyle='#b9d8e8';ctx.fillRect(px-7,py-9,14,16);
- ctx.fillStyle='#fff';ctx.font='bold 20px system-ui';ctx.fillText('DISTANCE  '+Math.floor(endlessDistance)+' m',24,38);ctx.fillText('BEST  '+getBest()+' m',24,68);ctx.fillText('🪙 COINS  '+coinCount+' (TOTAL '+wallet()+')',24,98);ctx.fillText('SPEED  '+Math.round(endlessSpeed*10*(nitroActive?1.65*garage[selectedCar].boost:1)*garage[selectedCar].speed)+' km/h',24,124);ctx.font='bold 14px system-ui';ctx.fillText('NITRO',24,152);ctx.fillStyle='#333';ctx.fillRect(24,162,190,15);ctx.fillStyle='#1486f5';ctx.fillRect(24,162,190*Math.max(0,nitro)/100,15);ctx.strokeStyle='#fff';ctx.strokeRect(24,162,190,15);
+ ctx.fillStyle='#fff';ctx.font='bold 20px system-ui';ctx.fillText('DISTANCE  '+Math.floor(endlessDistance)+' m',24,38);ctx.fillText('BEST  '+getBest()+' m',24,68);ctx.fillText('🪙 COINS  '+coinCount+' (TOTAL '+wallet()+')',24,98);ctx.fillText('SPEED  '+Math.round(endlessSpeed*10*garage[selectedCar].speed)+' km/h',24,124);
 }
 function draw(){
+ syncNitroButtons();
  if(endless){drawEndless();return;}
  drawTrack();cars.forEach(drawCar);
- $('p1info').textContent=`Lap ${Math.min(cars[0].lap+1,+$('laps').value)} / ${$('laps').value} · Speed ${Math.round(Math.abs(cars[0].speed)*35)} km/h`;
- if(cars[1])$('p2stats').textContent=`Lap ${Math.min(cars[1].lap+1,+$('laps').value)} / ${$('laps').value} · Speed ${Math.round(Math.abs(cars[1].speed)*35)} km/h`;
+ $('p1info').textContent=`Lap ${Math.min(cars[0].lap+1,+$('laps').value)} / ${$('laps').value} · Speed ${Math.round(Math.abs(cars[0].speed)*35)} km/h · Nitro ${Math.floor(cars[0].nitro)}%`;
+ if(cars[1])$('p2stats').textContent=`Lap ${Math.min(cars[1].lap+1,+$('laps').value)} / ${$('laps').value} · Speed ${Math.round(Math.abs(cars[1].speed)*35)} km/h · Nitro ${Math.floor(cars[1].nitro)}%`;
 }
 function control(c){
  if(c.human){
@@ -332,19 +334,23 @@ function control(c){
 }
 function update(dt){
  if(endless){
-  endlessTime+=dt/1000;const boostFactor=nitroActive?1.65*garage[selectedCar].boost:1;endlessDistance+=endlessSpeed*boostFactor*garage[selectedCar].speed*dt/1000*12;missionDistanceCarry+=endlessSpeed*boostFactor*garage[selectedCar].speed*dt/1000*12;if(missionDistanceCarry>=10){const earned=Math.floor(missionDistanceCarry/10)*10;missionDistanceCarry-=earned;recordMission('distance',earned);}spawnTimer+=dt;coinTimer+=dt;
-  if(nitroActive){nitro=Math.max(0,nitro-25*dt/1000);nitroTime+=dt/1000;const boostDuration=selectedCar===2?3.2:2.4;if(nitro<=0||nitroTime>=boostDuration){nitroActive=false;$('boostBtn').textContent='⚡ NITRO (SPACE)';}}else nitro=Math.min(100,nitro+8*dt/1000);
-  if(spawnTimer>Math.max(550,1600-endlessTime*18)){spawnTimer=0;obstacles.push({lane:Math.floor(Math.random()*3),y:-45,type:Math.random()<.52?'barrel':'spikes'});}
+  endlessTime+=dt/1000;endlessDistance+=endlessSpeed*garage[selectedCar].speed*dt/1000*12;missionDistanceCarry+=endlessSpeed*garage[selectedCar].speed*dt/1000*12;if(missionDistanceCarry>=10){const earned=Math.floor(missionDistanceCarry/10)*10;missionDistanceCarry-=earned;recordMission('distance',earned);}spawnTimer+=dt;coinTimer+=dt;
+    if(spawnTimer>Math.max(550,1600-endlessTime*18)){spawnTimer=0;obstacles.push({lane:Math.floor(Math.random()*3),y:-45,type:Math.random()<.52?'barrel':'spikes'});}
   if(coinTimer>900){coinTimer=0;coins.push({lane:Math.floor(Math.random()*3),y:-20});}
-  obstacles.forEach(o=>o.y+=endlessSpeed*boostFactor*dt/16);obstacles=obstacles.filter(o=>o.y<660);coins.forEach(o=>o.y+=endlessSpeed*boostFactor*dt/16);coins=coins.filter(o=>o.y<660);
-  for(const coin of [...coins]){if(coin.lane===lane&&Math.abs(coin.y-505)<34){coins=coins.filter(c=>c!==coin);coinCount++;try{localStorage.setItem('trm_coins',String(wallet()+1))}catch(e){}addStat('trm_total_coins_earned');recordMission('coins',1);renderGarage();nitro=Math.min(100,nitro+7);}}
+  obstacles.forEach(o=>o.y+=endlessSpeed*dt/16);obstacles=obstacles.filter(o=>o.y<660);coins.forEach(o=>o.y+=endlessSpeed*dt/16);coins=coins.filter(o=>o.y<660);
+  for(const coin of [...coins]){if(coin.lane===lane&&Math.abs(coin.y-505)<34){coins=coins.filter(c=>c!==coin);coinCount++;try{localStorage.setItem('trm_coins',String(wallet()+1))}catch(e){}addStat('trm_total_coins_earned');recordMission('coins',1);renderGarage();}}
   for(const o of obstacles){if(o.lane===lane&&Math.abs(o.y-505)<42){saveScore(endlessDistance);running=false;nitroActive=false;const medal=medalFor(endlessDistance);$('status').textContent='💥 Crash! '+Math.floor(endlessDistance)+' m'+(medal?' · '+medal+' medal':'')+' · Best '+getBest()+' m';draw();return;}}
   endlessSpeed=Math.min(9.5,2.8+endlessTime*.16);return;
  }
  cars.forEach(c=>{
   if(c.done)return;
+  if(c.human){
+   if(c.nitroActive){c.nitro=Math.max(0,c.nitro-25*dt/1000);c.nitroTime+=dt/1000;const boostDuration=selectedCar===2?3.2:2.4;if(c.nitro<=0||c.nitroTime>=boostDuration)c.nitroActive=false;}
+   else c.nitro=Math.min(100,c.nitro+8*dt/1000);
+  }
   const z=control(c),steer=(z.right?1:0)-(z.left?1:0);
-  if(z.gas)c.speed=Math.min(2.65,c.speed+.0019*dt);else c.speed*=Math.pow(.994,dt);
+  const boostFactor=c.human&&c.nitroActive?1.65*garage[selectedCar].boost:1;
+  if(z.gas)c.speed=Math.min(2.65*boostFactor,c.speed+.0019*dt*(c.nitroActive?1.25:1));else c.speed*=Math.pow(.994,dt);
   if(z.brake)c.speed=Math.max(0,c.speed-.0045*dt);
   c.angle+=steer*.0027*dt*(.35+Math.min(Math.abs(c.speed)/2.65,1)*.65)*(c.speed>=0?1:-1);
   c.x+=Math.cos(c.angle)*c.speed*dt;c.y+=Math.sin(c.angle)*c.speed*dt;
@@ -358,16 +364,31 @@ function update(dt){
   $('pause').textContent='🏆 Finished';draw();
  }
 }
+function activateNitro(player){
+ if(!running||paused||endless)return;
+ const c=cars.find(x=>x.human&&x.player===player);
+ if(!c||c.done||c.nitro<20||c.nitroActive)return;
+ c.nitro-=20;c.nitroTime=0;c.nitroActive=true;syncNitroButtons();
+}
+function syncNitroButtons(){
+ const update=(id,player,key)=>{
+  const btn=$(id),c=cars.find(x=>x.human&&x.player===player);
+  if(endless||!c){btn.style.display='none';return;}
+  btn.style.display='inline-block';btn.disabled=!running||paused||c.done||c.nitro<20||c.nitroActive;
+  btn.textContent=c.nitroActive?`🚀 P${player+1} BOOST ACTIVE`:`⚡ P${player+1} NITRO ${Math.floor(c.nitro)}% (${key})`;
+ };
+ update('boostBtn',0,'SPACE');update('boostBtn2',1,'ENTER');
+}
 function frame(ts){
  if(!running)return;const dt=Math.min(40,ts-last||16);last=ts;
  if(!paused){update(dt);draw()}
  if(running)raf=requestAnimationFrame(frame);
 }
 function start(){
- endless=$('mode').value==='endless';if(endless){lane=1;obstacles=[];coins=[];endlessTime=0;spawnTimer=0;coinTimer=0;endlessDistance=0;missionDistanceCarry=0;endlessSpeed=2.8;nitro=100;nitroActive=false;nitroTime=0;coinCount=0;$('boostBtn').style.display='inline-block';}else{$('boostBtn').style.display='none';setup();}$('menu').hidden=true;$('race').style.display='flex';
- $('help').textContent=endless?'Dodge brown barrels and red spikes! A/D or arrow keys to switch lanes. Survive as long as possible.':'P1: WASD · P2: Arrow keys · Complete the required laps to win.';
+ endless=$('mode').value==='endless';if(endless){lane=1;obstacles=[];coins=[];endlessTime=0;spawnTimer=0;coinTimer=0;endlessDistance=0;missionDistanceCarry=0;endlessSpeed=2.8;coinCount=0;}else{setup();}$('menu').hidden=true;$('race').style.display='flex';
+ $('help').textContent=endless?'Dodge brown barrels and red spikes! A/D or arrow keys to switch lanes. Survive as long as possible.':'P1: WASD + Space for nitro · P2: Arrow keys + Enter for nitro · Complete the required laps to win.';
  $('p2info').hidden=+$('players').value!==2;running=true;paused=false;
- $('status').textContent=endless?'Survive!':'Racing';$('pause').textContent='⏸ Pause';$('boostBtn').textContent='⚡ NITRO (SPACE)';
+ $('status').textContent=endless?'Survive!':'Racing';$('pause').textContent='⏸ Pause';
  last=performance.now();cancelAnimationFrame(raf);draw();raf=requestAnimationFrame(frame);
 }
 function openGameSetup(game){
@@ -407,7 +428,7 @@ $('missionsBack').addEventListener('click',()=>showMenuScreen('homeScreen'));
 $('trophiesBack').addEventListener('click',()=>showMenuScreen('homeScreen'));
 $('garageColors').querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{customColors[selectedCar]=btn.dataset.gcolor;$('garagePreview').style.color=customColors[selectedCar];renderGarage()}));
 $('pause').addEventListener('click',()=>{
- if(!running)return;paused=!paused;$('pause').textContent=paused?'▶ Resume':'⏸ Pause';$('status').textContent=paused?'Paused':'Racing';
+ if(!running)return;paused=!paused;$('pause').textContent=paused?'▶ Resume':'⏸ Pause';$('status').textContent=paused?'Paused':'Racing';syncNitroButtons();
 });
 $('back').addEventListener('click',()=>{
  running=false;cancelAnimationFrame(raf);$('race').style.display='none';showMenuScreen('homeScreen');
@@ -421,9 +442,9 @@ $('players').addEventListener('change',()=>{
  }));
 });
 window.addEventListener('keydown',e=>{
- const k=e.key.toLowerCase();if(k.startsWith('arrow'))e.preventDefault();keys[k]=true;if(k===' '&&endless&&running&&!paused&&nitro>=20&&!nitroActive){nitroActive=true;nitroTime=0;nitro-=20;$('boostBtn').textContent='🚀 BOOST ACTIVE';}if(endless&&running&&!paused){if(k==='a'||k==='arrowleft')lane=Math.max(0,lane-1);if(k==='d'||k==='arrowright')lane=Math.min(2,lane+1);}
+ const k=e.key.toLowerCase();if(k.startsWith('arrow')||k===' ')e.preventDefault();keys[k]=true;if(k===' ')activateNitro(0);if(k==='enter')activateNitro(1);if(endless&&running&&!paused){if(k==='a'||k==='arrowleft')lane=Math.max(0,lane-1);if(k==='d'||k==='arrowright')lane=Math.min(2,lane+1);}
 });
-$('boostBtn').addEventListener('click',()=>{if(endless&&running&&!paused&&nitro>=20&&!nitroActive){nitroActive=true;nitroTime=0;nitro-=20;$('boostBtn').textContent='🚀 BOOST ACTIVE';}});
+$('boostBtn').addEventListener('click',()=>activateNitro(0));$('boostBtn2').addEventListener('click',()=>activateNitro(1));
 window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 window.addEventListener('blur',()=>{keys=Object.create(null)});
 renderGarage();
