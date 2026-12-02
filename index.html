@@ -202,13 +202,15 @@ const tracks = [
  [{x:130,y:170},{x:320,y:170},{x:450,y:250},{x:620,y:190},{x:760,y:300},{x:650,y:460},{x:480,y:390},{x:350,y:500},{x:180,y:410},{x:260,y:280}],
  // City Streets: tight downtown loop with two fast straights and a sweeping riverside bend.
  [{x:110,y:500},{x:110,y:340},{x:190,y:270},{x:190,y:115},{x:360,y:115},{x:445,y:205},{x:620,y:205},{x:760,y:115},{x:810,y:190},{x:810,y:390},{x:690,y:485},{x:510,y:485},{x:410,y:390},{x:250,y:450}]
-];
+ ];
+// Increase the footprint of each circuit by 25%, centred on the world.
+tracks.forEach(points=>points.forEach(p=>{p.x=450+(p.x-450)*1.25;p.y=300+(p.y-300)*1.25;}));
 let colours=['#f04444','#328cff'], cars=[], keys=Object.create(null), running=false, paused=false, raf=0, last=0, track;
-let endless=false, levelGame=false, currentLevel=1, lane=1, obstacles=[], coins=[], endlessTime=0, spawnTimer=0, coinTimer=0, endlessDistance=0, endlessSpeed=2.8, coinCount=0, selectedCar=0, cameraX=450, cameraY=300;
+let endless=false, levelGame=false, currentLevel=1, levelHazards=[], lane=1, obstacles=[], coins=[], endlessTime=0, spawnTimer=0, coinTimer=0, endlessDistance=0, endlessSpeed=2.8, coinCount=0, selectedCar=0, cameraX=450, cameraY=300;
 let customColors=['#f04444','#328cff','#f2d33e','#38c878'];
 let missionDistanceCarry=0;
 const missionDefs=[{id:'coins',title:'Coin Collector',desc:'Collect 5 coins in Endless Dodge.',goal:5,reward:25,unit:'coins'},{id:'distance',title:'Road Runner',desc:'Travel 1,000 metres in Endless Dodge.',goal:1000,reward:40,unit:'m'},{id:'circuit',title:'Race Finisher',desc:'Finish a Circuit Race.',goal:1,reward:50,unit:'race'}];
-const levelDefs=[{id:1,name:'First Lap',track:0,trackName:'Grand Prix',bots:0,laps:1},{id:2,name:'Desert Dash',track:1,trackName:'Desert Run',bots:0,laps:2},{id:3,name:'Forest Sprint',track:2,trackName:'Forest Run',bots:1,laps:2},{id:4,name:'City Lights',track:3,trackName:'City Streets',bots:1,laps:2},{id:5,name:'Rival Rush',track:0,trackName:'Grand Prix',bots:1,laps:3},{id:6,name:'Desert Duel',track:1,trackName:'Desert Run',bots:2,laps:3},{id:7,name:'Forest Expert',track:2,trackName:'Forest Run',bots:2,laps:3},{id:8,name:'City Challenge',track:3,trackName:'City Streets',bots:2,laps:4},{id:9,name:'Endurance Cup',track:1,trackName:'Desert Run',bots:2,laps:5},{id:10,name:'Ultimate Cup',track:3,trackName:'City Streets',bots:2,laps:5}];
+const levelDefs=[{id:1,name:'Grand Prix First Lap',track:0,trackName:'Grand Prix Circuit',bots:0,laps:1},{id:2,name:'Desert Dunes Dash',track:1,trackName:'Desert Run · Sandy Dunes',bots:0,laps:2},{id:3,name:'Forest Trail Sprint',track:2,trackName:'Forest Run · Woodland',bots:1,laps:2},{id:4,name:'Neon City Lights',track:3,trackName:'City Streets · Downtown',bots:1,laps:2},{id:5,name:'Grand Prix Rivals',track:0,trackName:'Grand Prix Circuit',bots:1,laps:3},{id:6,name:'Desert Canyon Duel',track:1,trackName:'Desert Run · Sandy Dunes',bots:2,laps:3},{id:7,name:'Deep Forest Expert',track:2,trackName:'Forest Run · Woodland',bots:2,laps:3},{id:8,name:'Downtown City Challenge',track:3,trackName:'City Streets · Downtown',bots:2,laps:4},{id:9,name:'Desert Endurance Cup',track:1,trackName:'Desert Run · Sandy Dunes',bots:2,laps:5},{id:10,name:'City Grand Finale',track:3,trackName:'City Streets · Downtown',bots:2,laps:5}];
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function missionData(){let d;try{d=JSON.parse(localStorage.getItem('trm_daily_missions')||'null')}catch(e){}if(!d||d.day!==dayKey()){d={day:dayKey(),progress:{coins:0,distance:0,circuit:0},claimed:[]};try{localStorage.setItem('trm_daily_missions',JSON.stringify(d))}catch(e){}}return d}
 function saveMissionData(d){try{localStorage.setItem('trm_daily_missions',JSON.stringify(d))}catch(e){}}
@@ -270,7 +272,7 @@ function nearest(c){
  return {d:best,idx,t:tbest};
 }
 function setup(){
- track=tracks[+$('track').value];
+ track=tracks[+$('track').value];levelHazards=[];if(levelGame){for(let i=2;i<track.length;i+=2)levelHazards.push({type:levelHazards.length%2?'barrel':'spikes',segment:i,t:.42});}
  const a=track[0],ang=tangent(0),nx=-Math.sin(ang),ny=Math.cos(ang);
  const humans=+$('players').value,bots=+$('bots').value;cars=[];
  for(let i=0;i<humans+bots;i++){
@@ -330,10 +332,11 @@ function drawEndless(){
  const px=270+lane*120+60,py=505;ctx.fillStyle='#171b20';ctx.fillRect(px-21,py-29,10,17);ctx.fillRect(px+11,py-29,10,17);ctx.fillRect(px-21,py+12,10,17);ctx.fillRect(px+11,py+12,10,17);ctx.fillStyle=customColors[selectedCar]||garage[selectedCar].color;ctx.beginPath();ctx.moveTo(px,py-40);ctx.lineTo(px+18,py-20);ctx.lineTo(px+17,py+24);ctx.lineTo(px,py+34);ctx.lineTo(px-17,py+24);ctx.lineTo(px-18,py-20);ctx.closePath();ctx.fill();ctx.fillStyle='#b9d8e8';ctx.fillRect(px-7,py-9,14,16);
  ctx.fillStyle='#fff';ctx.font='bold 20px system-ui';ctx.fillText('DISTANCE  '+Math.floor(endlessDistance)+' m',24,38);ctx.fillText('BEST  '+getBest()+' m',24,68);ctx.fillText('🪙 COINS  '+coinCount+' (TOTAL '+wallet()+')',24,98);ctx.fillText('SPEED  '+Math.round(endlessSpeed*10*garage[selectedCar].speed)+' km/h',24,124);
 }
+function drawLevelHazards(){if(!levelGame)return;levelHazards.forEach(h=>{const a=track[h.segment],b=track[(h.segment+1)%track.length],x=a.x+(b.x-a.x)*h.t,y=a.y+(b.y-a.y)*h.t,ang=Math.atan2(b.y-a.y,b.x-a.x);ctx.save();ctx.translate(x,y);ctx.rotate(ang);if(h.type==='barrel'){ctx.fillStyle='#8a4b22';ctx.beginPath();ctx.ellipse(0,0,22,15,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e0a064';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-10,-12);ctx.lineTo(-10,12);ctx.moveTo(10,-12);ctx.lineTo(10,12);ctx.stroke();}else{ctx.fillStyle='#d62839';ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(-21,18);ctx.lineTo(21,18);ctx.closePath();ctx.fill();ctx.fillStyle='#ff8790';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(-7,9);ctx.lineTo(7,9);ctx.closePath();ctx.fill();}ctx.restore();});}
 function draw(){
  syncNitroButtons();
  if(endless){drawEndless();return;}
- drawTrack();cars.forEach(drawCar);
+ drawTrack();drawLevelHazards();cars.forEach(drawCar);
  $('p1info').textContent=`Lap ${Math.min(cars[0].lap+1,+$('laps').value)} / ${$('laps').value} · Speed ${Math.round(Math.abs(cars[0].speed)*35)} km/h · Nitro ${Math.floor(cars[0].nitro)}%`;
  if(cars[1])$('p2stats').textContent=`Lap ${Math.min(cars[1].lap+1,+$('laps').value)} / ${$('laps').value} · Speed ${Math.round(Math.abs(cars[1].speed)*35)} km/h · Nitro ${Math.floor(cars[1].nitro)}%`;
 }
@@ -356,6 +359,7 @@ function update(dt){
   for(const o of obstacles){if(o.lane===lane&&Math.abs(o.y-505)<42){saveScore(endlessDistance);running=false;const medal=medalFor(endlessDistance);$('status').textContent='💥 Crash! '+Math.floor(endlessDistance)+' m'+(medal?' · '+medal+' medal':'')+' · Best '+getBest()+' m';draw();return;}}
   endlessSpeed=Math.min(9.5,2.8+endlessTime*.16);return;
  }
+ if(levelGame)levelHazards.forEach(h=>{if(h.type==='barrel'){h.t+=dt/1000*.4;if(h.t>1){h.t=0;h.segment=(h.segment+1)%track.length;}}});
  cars.forEach(c=>{
   if(c.done)return;
   if(c.human){
@@ -368,7 +372,7 @@ function update(dt){
   if(z.brake)c.speed=Math.max(0,c.speed-.0045*dt);
   c.angle+=steer*.0027*dt*(.35+Math.min(Math.abs(c.speed)/2.65,1)*.65)*(c.speed>=0?1:-1);
   c.x+=Math.cos(c.angle)*c.speed*dt;c.y+=Math.sin(c.angle)*c.speed*dt;
-  const q=nearest(c);if(q.d>56)c.speed*=Math.pow(.985,dt);
+  const q=nearest(c);if(levelGame&&c.human&&levelHazards.some(h=>{const a=track[h.segment],b=track[(h.segment+1)%track.length];return distance(c,{x:a.x+(b.x-a.x)*h.t,y:a.y+(b.y-a.y)*h.t})<28;})){running=false;c.speed=0;$('status').textContent='💥 You hit a '+(levelHazards.some(h=>{const a=track[h.segment],b=track[(h.segment+1)%track.length];return h.type==='barrel'&&distance(c,{x:a.x+(b.x-a.x)*h.t,y:a.y+(b.y-a.y)*h.t})<28;})?'rolling barrel':'spike')+'! Try the level again.';return;}if(q.d>56)c.speed*=Math.pow(.985,dt);
   if(q.idx!==c.checkpoint&&q.idx===(c.checkpoint+1)%track.length){
    c.checkpoint=q.idx;if(q.idx===0){c.lap++;if(c.lap>=+$('laps').value)c.done=true}
   }
@@ -401,7 +405,7 @@ function frame(ts){
 }
 function start(){
  endless=$('mode').value==='endless';if(endless){lane=1;obstacles=[];coins=[];endlessTime=0;spawnTimer=0;coinTimer=0;endlessDistance=0;missionDistanceCarry=0;endlessSpeed=2.8;coinCount=0;}else{setup();cameraX=450;cameraY=300;updateCamera(1000);}$('menu').hidden=true;$('race').style.display='flex';
- $('help').textContent=endless?'Dodge brown barrels and red spikes! A/D or arrow keys to switch lanes. Survive as long as possible.':levelGame?'LEVEL '+currentLevel+' · Complete '+$('laps').value+' lap'+(+$('laps').value===1?'':'s')+'. P1: WASD + Space for nitro.':'P1: WASD + Space for nitro · P2: Arrow keys + Enter for nitro · Complete the required laps to win.';
+ $('help').textContent=endless?'Dodge brown barrels and red spikes! A/D or arrow keys to switch lanes. Survive as long as possible.':levelGame?'LEVEL '+currentLevel+' · Avoid spikes and rolling barrels! Complete '+$('laps').value+' lap'+(+$('laps').value===1?'':'s')+'. P1: WASD + Space for nitro.':'P1: WASD + Space for nitro · P2: Arrow keys + Enter for nitro · Complete the required laps to win.';
  $('p2info').hidden=+$('players').value!==2;running=true;paused=false;
  $('status').textContent=endless?'Survive!':levelGame?'LEVEL '+currentLevel+' · RACING':'Racing';$('pause').textContent='⏸ Pause';
  last=performance.now();cancelAnimationFrame(raf);draw();raf=requestAnimationFrame(frame);
