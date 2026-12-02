@@ -277,7 +277,7 @@ function setup(){
   cars.push({x:a.x-Math.cos(ang)*Math.floor(i/2)*35-nx*(i%2)*26,y:a.y-Math.sin(ang)*Math.floor(i/2)*35-ny*(i%2)*26,angle:ang,speed:0,color:i<humans?colours[i]:['#f2d33e','#38c878'][i-humans],human:i<humans,player:i,lap:0,checkpoint:0,done:false,nitro:100,nitroActive:false,nitroTime:0});
  }
 }
-const CAMERA_SCALE=.72;
+const CAMERA_SCALE=.78;
 function updateCamera(dt){if(!cars.length)return;const focus=cars.find(c=>c.human)||cars[0],pad=28,maxX=(canvas.width/2-pad)/CAMERA_SCALE,minX=900-maxX,maxY=(canvas.height/2-pad)/CAMERA_SCALE,minY=600-maxY;const targetX=Math.max(minX,Math.min(maxX,focus.x)),targetY=Math.max(minY,Math.min(maxY,focus.y)),blend=1-Math.pow(.001,dt/1000);cameraX+=(targetX-cameraX)*blend;cameraY+=(targetY-cameraY)*blend}
 function applyCamera(){ctx.translate(canvas.width/2-cameraX*CAMERA_SCALE,canvas.height/2-cameraY*CAMERA_SCALE);ctx.scale(CAMERA_SCALE,CAMERA_SCALE)}
 function drawTrack(){
@@ -401,7 +401,7 @@ function frame(ts){
 }
 function start(){
  endless=$('mode').value==='endless';if(endless){lane=1;obstacles=[];coins=[];endlessTime=0;spawnTimer=0;coinTimer=0;endlessDistance=0;missionDistanceCarry=0;endlessSpeed=2.8;coinCount=0;}else{setup();cameraX=450;cameraY=300;updateCamera(1000);}$('menu').hidden=true;$('race').style.display='flex';
- $('help').textContent=endless?'Dodge brown barrels and red spikes! A/D or arrow keys to switch lanes. Survive as long as possible.':levelGame?'LEVEL '+currentLevel+' · Beat the rivals and complete '+$('laps').value+' lap'+(+$('laps').value===1?'':'s')+'. P1: WASD + Space for nitro.':'P1: WASD + Space for nitro · P2: Arrow keys + Enter for nitro · Complete the required laps to win.';
+ $('help').textContent=endless?'Dodge brown barrels and red spikes! A/D or arrow keys to switch lanes. Survive as long as possible.':levelGame?'LEVEL '+currentLevel+' · Complete '+$('laps').value+' lap'+(+$('laps').value===1?'':'s')+'. P1: WASD + Space for nitro.':'P1: WASD + Space for nitro · P2: Arrow keys + Enter for nitro · Complete the required laps to win.';
  $('p2info').hidden=+$('players').value!==2;running=true;paused=false;
  $('status').textContent=endless?'Survive!':levelGame?'LEVEL '+currentLevel+' · RACING':'Racing';$('pause').textContent='⏸ Pause';
  last=performance.now();cancelAnimationFrame(raf);draw();raf=requestAnimationFrame(frame);
