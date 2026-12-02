@@ -375,7 +375,7 @@ function openGameSetup(game){
  $('p2controls').hidden=!race||$('players').value!=='2';
  $('soloHint').hidden=!race||$('players').value==='2';
  $('col1').parentElement.hidden=!race;
- $('p2panel').parentElement.hidden=!race||$('players').value!=='2';
+ $('soloHint').parentElement.parentElement.hidden=!race;
  $('menu').querySelector('.hero').hidden=true;
  $('menu').querySelector('.sub').textContent=race?'SET UP YOUR RACE':'GET READY TO DODGE THE HAZARDS';
 }
