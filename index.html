@@ -41,7 +41,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
 .home-brand{text-align:center;padding:34px 0 20px}.home-brand h1{font-size:clamp(2.2rem,7vw,5rem);text-shadow:0 6px 25px #000}.home-brand p{color:#bdc8d2;letter-spacing:.22em;font-weight:800;font-size:.82rem}
 .home-section-title{text-align:center;font-weight:950;letter-spacing:.17em;margin:20px 0 10px;color:#e7ebef}
 .home-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.home-game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.home-game-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .home-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:128px;padding:17px;text-align:left;background:linear-gradient(145deg,#252e39,#10161e);border:1px solid #ffffff40;border-radius:14px;transition:transform .15s,border-color .15s,background .15s}
 .home-card:hover{transform:translateY(-3px);border-color:#fff;background:linear-gradient(145deg,#354252,#141c26)}
 .home-card>span{font-size:2rem}.home-card strong{font-size:1.02rem;letter-spacing:.06em}.home-card small{color:#bfcbd5;line-height:1.4}.home-card b{margin-top:auto;padding-top:8px;color:#a5f4d9;font-size:.8rem;letter-spacing:.06em}
@@ -101,6 +101,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
 .flag:after{content:"";position:absolute;left:50%;top:98%;width:7px;height:clamp(70px,12vw,118px);transform:translateX(-50%);background:linear-gradient(90deg,#bfc5cc 0%,#fff 35%,#fff 65%,#aeb5bd 100%);border:1px solid #fff;border-radius:4px;box-shadow:0 0 10px #fff8,0 4px 9px #000b}
 
 .version-area{position:absolute;top:14px;right:14px;z-index:20}.version-trigger{display:block;list-style:none;background:#171d25;border:1px solid #d5d9df;border-radius:10px;padding:9px 14px;font-weight:900;letter-spacing:.06em}.version-trigger::-webkit-details-marker{display:none}.version-area[open] .version-trigger{border-color:#a5f4d9}.version-popup{position:absolute;top:calc(100% + 8px);right:0;min-width:125px;padding:12px 16px;text-align:center;background:#101820;border:1px solid #aeb8c3;border-radius:11px;box-shadow:0 14px 35px #000b;font-weight:900}.version-popup{margin-top:8px}@media(max-width:620px){.version-area{top:10px;right:10px}}
+.levels-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.level-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:132px;padding:15px;text-align:left;background:linear-gradient(145deg,#263545,#111820);border:1px solid #ffffff45;border-radius:12px}.level-card:hover:not(:disabled){border-color:#a5f4d9;transform:translateY(-2px)}.level-card:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.65)}.level-card span{color:#a5f4d9;font-size:.75rem;font-weight:950;letter-spacing:.14em}.level-card strong{font-size:1.08rem}.level-card small{color:#bdcbd5;line-height:1.4}.level-card b{margin-top:auto;color:#ffd76b;font-size:.78rem;letter-spacing:.07em}@media(max-width:620px){.home-game-grid,.levels-grid{grid-template-columns:1fr}.game-card{min-height:145px}}
 </style>
 </head>
 <body>
@@ -126,6 +127,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
   <div class="home-game-grid">
     <button class="home-card game-card" type="button" data-game="race"><span>🏁</span><strong>CIRCUIT RACE</strong><small>Race laps, beat the bots and take the podium</small><b>PLAY CIRCUIT RACE →</b></button>
     <button class="home-card game-card" type="button" data-game="endless"><span>⚡</span><strong>ENDLESS DODGE</strong><small>Dodge the spikes and rolling barrels, collect coins, and test your speedy skills as the hazards get faster!</small><b>PLAY ENDLESS DODGE →</b></button>
+     <button class="home-card game-card" type="button" data-game="levels"><span>🏆</span><strong>LEVELS</strong><small>Race through a campaign of tracks, beat rivals and unlock each new challenge</small><b>PLAY LEVELS →</b></button>
   </div>
 </section>
 <section id="menu" class="menu" hidden>
@@ -142,9 +144,9 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
   <div class="grid">
     <label class="panel">Players<select id="players"><option value="1">1 player</option><option value="2">2 players</option></select></label>
     <label class="panel">Computer bots<select id="bots"><option value="0">0 bots</option><option value="1">1 bot</option><option value="2">2 bots</option></select></label>
-    <select id="mode" hidden aria-hidden="true"><option value="race">Circuit Race</option><option value="endless">Endless Dodge</option></select>
+    <select id="mode" hidden aria-hidden="true"><option value="race">Circuit Race</option><option value="endless">Endless Dodge</option><option value="levels">Levels</option></select>
     <label class="panel">Track<select id="track"><option value="0">Grand Prix</option><option value="1">Desert Run</option><option value="2">Forest Run</option><option value="3">🌃 City Streets</option></select></label>
-    <label class="panel">Race laps<select id="laps"><option>3</option><option>5</option><option>8</option></select></label>
+    <label class="panel">Race laps<select id="laps"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
   </div>
   <div class="grid" style="margin-top:10px">
     <div class="panel"><b>Player 1 car colour</b><div id="col1" class="colors">
@@ -173,6 +175,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
 <section id="garageScreen" class="garage-screen" hidden><header class="garage-head"><div><h2>🏎️ CAR GARAGE</h2><p>Customize your ride and check its performance.</p></div><div class="wallet">🪙 <span id="wallet">0</span></div></header><div class="garage-layout"><div class="garage-preview panel"><div id="garagePreview" class="preview-car">🏎️</div><h2 id="garageCarName">Starter</h2><p id="garageCarDesc" class="muted">Your first ride. Ready to race.</p><div id="garageCars" class="garage-cars"></div></div><div class="garage-details panel"><h3>PERFORMANCE STATS</h3><div id="garageStats"></div><h3>🎨 CUSTOMIZE COLOR</h3><div id="garageColors" class="colors"><button data-gcolor="#f04444">Red</button><button data-gcolor="#328cff">Blue</button><button data-gcolor="#f2d33e">Yellow</button><button data-gcolor="#38c878">Green</button><button data-gcolor="#f5f5f5">White</button><button data-gcolor="#17191c">Black</button></div><button id="garageBack" style="width:100%;margin-top:12px">← BACK TO MENU</button></div></div></section>
 <section id="missionsScreen" class="garage-screen" hidden><header class="garage-head"><div><h2>📅 DAILY MISSIONS</h2><p>Complete today's challenges to earn bonus coins. Missions reset every day.</p></div><div class="wallet">🪙 <span id="missionWallet">0</span></div></header><div id="missionList" class="mission-list"></div><button id="missionsBack" style="width:100%;margin-top:14px">← BACK TO MENU</button></section>
 <section id="trophyScreen" class="garage-screen" hidden><header class="garage-head"><div><h2>🏆 TROPHY ROOM</h2><p>Your racing achievements and milestones.</p></div></header><div id="trophyList" class="trophy-list"></div><button id="trophiesBack" style="width:100%;margin-top:14px">← BACK TO MENU</button></section>
+<section id="levelsScreen" class="garage-screen" hidden><header class="garage-head"><div><h2>🏆 LEVEL CAMPAIGN</h2><p>Complete each race to unlock the next challenge. Every level gets tougher.</p></div><div class="wallet" id="levelsProgress">0 / 10 cleared</div></header><div id="levelsGrid" class="levels-grid"></div><button id="levelsBack" style="width:100%;margin-top:14px">← BACK TO HOME</button></section>
 
 <section id="race">
   <div class="racebar"><strong>🏁 TURBO RACE MASTER</strong><span id="status">Racing</span></div>
@@ -201,10 +204,11 @@ const tracks = [
  [{x:110,y:500},{x:110,y:340},{x:190,y:270},{x:190,y:115},{x:360,y:115},{x:445,y:205},{x:620,y:205},{x:760,y:115},{x:810,y:190},{x:810,y:390},{x:690,y:485},{x:510,y:485},{x:410,y:390},{x:250,y:450}]
 ];
 let colours=['#f04444','#328cff'], cars=[], keys=Object.create(null), running=false, paused=false, raf=0, last=0, track;
-let endless=false, lane=1, obstacles=[], coins=[], endlessTime=0, spawnTimer=0, coinTimer=0, endlessDistance=0, endlessSpeed=2.8, coinCount=0, selectedCar=0;
+let endless=false, levelGame=false, currentLevel=1, lane=1, obstacles=[], coins=[], endlessTime=0, spawnTimer=0, coinTimer=0, endlessDistance=0, endlessSpeed=2.8, coinCount=0, selectedCar=0, cameraX=450, cameraY=300;
 let customColors=['#f04444','#328cff','#f2d33e','#38c878'];
 let missionDistanceCarry=0;
 const missionDefs=[{id:'coins',title:'Coin Collector',desc:'Collect 5 coins in Endless Dodge.',goal:5,reward:25,unit:'coins'},{id:'distance',title:'Road Runner',desc:'Travel 1,000 metres in Endless Dodge.',goal:1000,reward:40,unit:'m'},{id:'circuit',title:'Race Finisher',desc:'Finish a Circuit Race.',goal:1,reward:50,unit:'race'}];
+const levelDefs=[{id:1,name:'First Lap',track:0,trackName:'Grand Prix',bots:0,laps:1},{id:2,name:'Desert Dash',track:1,trackName:'Desert Run',bots:0,laps:2},{id:3,name:'Forest Sprint',track:2,trackName:'Forest Run',bots:1,laps:2},{id:4,name:'City Lights',track:3,trackName:'City Streets',bots:1,laps:2},{id:5,name:'Rival Rush',track:0,trackName:'Grand Prix',bots:1,laps:3},{id:6,name:'Desert Duel',track:1,trackName:'Desert Run',bots:2,laps:3},{id:7,name:'Forest Expert',track:2,trackName:'Forest Run',bots:2,laps:3},{id:8,name:'City Challenge',track:3,trackName:'City Streets',bots:2,laps:4},{id:9,name:'Endurance Cup',track:1,trackName:'Desert Run',bots:2,laps:5},{id:10,name:'Ultimate Cup',track:3,trackName:'City Streets',bots:2,laps:5}];
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function missionData(){let d;try{d=JSON.parse(localStorage.getItem('trm_daily_missions')||'null')}catch(e){}if(!d||d.day!==dayKey()){d={day:dayKey(),progress:{coins:0,distance:0,circuit:0},claimed:[]};try{localStorage.setItem('trm_daily_missions',JSON.stringify(d))}catch(e){}}return d}
 function saveMissionData(d){try{localStorage.setItem('trm_daily_missions',JSON.stringify(d))}catch(e){}}
@@ -219,7 +223,7 @@ let profiles=loadProfiles(),activeProfileId='default';
 try{activeProfileId=localStorage.getItem(ACTIVE_PROFILE_KEY)||profiles[0].id}catch(e){activeProfileId=profiles[0].id}
 if(!profiles.some(p=>p.id===activeProfileId))activeProfileId=profiles[0].id;
 // Give every profile its own local save. Older shared progress is moved to Profile 1.
-const profileSaveKeys=['trm_daily_missions','trm_coins','trm_cars','trm_endless_best','trm_endless_scores','trm_total_coins_earned','trm_circuit_wins'];
+const profileSaveKeys=['trm_daily_missions','trm_coins','trm_cars','trm_endless_best','trm_endless_scores','trm_total_coins_earned','trm_circuit_wins','trm_levels_unlocked','trm_levels_completed'];
 const rawGetItem=Storage.prototype.getItem,rawSetItem=Storage.prototype.setItem,rawRemoveItem=Storage.prototype.removeItem;
 const profileStorageKey=(key)=>key.startsWith('trm_')&&!['trm_profiles','trm_active_profile'].includes(key)?'trm_profile_'+activeProfileId+'_'+key:key;
 try{profileSaveKeys.forEach(key=>{const old=rawGetItem.call(localStorage,key),target='trm_profile_'+profiles[0].id+'_'+key;if(old!==null&&rawGetItem.call(localStorage,target)===null)rawSetItem.call(localStorage,target,old);if(old!==null)rawRemoveItem.call(localStorage,key)})}catch(e){}
@@ -235,8 +239,13 @@ $('profileToggle').addEventListener('click',()=>{const open=$('profilePopup').hi
 $('addProfile').addEventListener('click',()=>{if(profiles.length>=10){alert('You can create up to 10 profiles.');return}const name=prompt('What should this profile be called?');if(!name||!name.trim())return;const clean=name.trim().slice(0,20);if(profiles.some(p=>p.name.toLowerCase()===clean.toLowerCase())){alert('That profile name already exists.');return}const p={id:'p'+Date.now().toString(36),name:clean};profiles.push(p);activeProfileId=p.id;saveProfiles();renderProfiles()});
 document.addEventListener('click',e=>{if(!$('profilePopup').hidden&&!e.target.closest('.profile-area')){$('profilePopup').hidden=true;$('profileToggle').setAttribute('aria-expanded','false')}});
 renderProfiles();
-function showMenuScreen(id,render){['homeScreen','menu','garageScreen','missionsScreen','trophyScreen'].forEach(x=>$(x).hidden=true);$(id).hidden=false;if(render)render()}
+function showMenuScreen(id,render){['homeScreen','menu','garageScreen','missionsScreen','trophyScreen','levelsScreen'].forEach(x=>$(x).hidden=true);$(id).hidden=false;if(render)render()}
 
+function unlockedLevel(){return Math.max(1,Math.min(levelDefs.length,Number(localStorage.getItem('trm_levels_unlocked')||1)))}
+function completedLevels(){try{return JSON.parse(localStorage.getItem('trm_levels_completed')||'[]')}catch(e){return []}}
+function renderLevels(){const unlocked=unlockedLevel(),completed=completedLevels();$('levelsProgress').textContent=completed.length+' / '+levelDefs.length+' cleared';$('levelsGrid').innerHTML='';levelDefs.forEach(level=>{const available=level.id<=unlocked,done=completed.includes(level.id),btn=document.createElement('button');btn.type='button';btn.className='level-card';btn.disabled=!available;btn.innerHTML='<span>LEVEL '+level.id+'</span><strong>'+level.name+'</strong><small>'+level.trackName+' · '+level.laps+' lap'+(level.laps===1?'':'s')+' · '+level.bots+' rival'+(level.bots===1?'':'s')+'</small><b>'+(available?(done?'↻ REPLAY LEVEL':'▶ PLAY LEVEL'):'🔒 LOCKED')+'</b>';btn.addEventListener('click',()=>startLevel(level.id));$('levelsGrid').appendChild(btn)})}
+function startLevel(levelNumber){const level=levelDefs.find(x=>x.id===levelNumber);if(!level||levelNumber>unlockedLevel())return;currentLevel=levelNumber;levelGame=true;$('mode').value='levels';$('players').value='1';$('bots').value=String(level.bots);$('track').value=String(level.track);$('laps').value=String(level.laps);$('levelsScreen').hidden=true;start()}
+function completeLevel(){const done=completedLevels();if(!done.includes(currentLevel)){done.push(currentLevel);done.sort((a,b)=>a-b);localStorage.setItem('trm_levels_completed',JSON.stringify(done))}localStorage.setItem('trm_levels_unlocked',String(Math.max(unlockedLevel(),Math.min(levelDefs.length,currentLevel+1))))}
 const garage=[{name:'Starter',cost:0,color:'#f04444',speed:1,boost:1},{name:'Blue Bolt',cost:150,color:'#328cff',speed:1.04,boost:1.25},{name:'Gold Rush',cost:350,color:'#f2d33e',speed:1.08,boost:1.5},{name:'Emerald GT',cost:600,color:'#38c878',speed:1.16,boost:1.15}];
 function wallet(){try{return +(localStorage.getItem('trm_coins')||0)}catch(e){return 0}}
 function unlocked(){try{return JSON.parse(localStorage.getItem('trm_cars')||'[0]')}catch(e){return [0]}}
@@ -268,8 +277,12 @@ function setup(){
   cars.push({x:a.x-Math.cos(ang)*Math.floor(i/2)*35-nx*(i%2)*26,y:a.y-Math.sin(ang)*Math.floor(i/2)*35-ny*(i%2)*26,angle:ang,speed:0,color:i<humans?colours[i]:['#f2d33e','#38c878'][i-humans],human:i<humans,player:i,lap:0,checkpoint:0,done:false,nitro:100,nitroActive:false,nitroTime:0});
  }
 }
+const CAMERA_SCALE=.72;
+function updateCamera(dt){if(!cars.length)return;const focus=cars.find(c=>c.human)||cars[0],pad=28,maxX=(canvas.width/2-pad)/CAMERA_SCALE,minX=900-maxX,maxY=(canvas.height/2-pad)/CAMERA_SCALE,minY=600-maxY;const targetX=Math.max(minX,Math.min(maxX,focus.x)),targetY=Math.max(minY,Math.min(maxY,focus.y)),blend=1-Math.pow(.001,dt/1000);cameraX+=(targetX-cameraX)*blend;cameraY+=(targetY-cameraY)*blend}
+function applyCamera(){ctx.translate(canvas.width/2-cameraX*CAMERA_SCALE,canvas.height/2-cameraY*CAMERA_SCALE);ctx.scale(CAMERA_SCALE,CAMERA_SCALE)}
 function drawTrack(){
  const city=track===tracks[3];
+ ctx.fillStyle=city?'#101d35':'#347847';ctx.fillRect(0,0,900,600);ctx.save();applyCamera();
  if(city){
   const sky=ctx.createLinearGradient(0,0,0,600);sky.addColorStop(0,'#101d35');sky.addColorStop(1,'#26364a');ctx.fillStyle=sky;ctx.fillRect(0,0,900,600);
   // Downtown blocks, lit windows and street-side details.
@@ -277,8 +290,6 @@ function drawTrack(){
   blocks.forEach(([x,y,w,h],i)=>{ctx.fillStyle=i%2?'#26384d':'#1b2a3d';ctx.fillRect(x,y,w,h);ctx.fillStyle='#51657b';ctx.fillRect(x+5,y+5,w-10,5);for(let wy=y+17;wy<y+h-8;wy+=18)for(let wx=x+10;wx<x+w-8;wx+=17){ctx.fillStyle=((Math.floor(wx/17)+Math.floor(wy/18)+i)%3)?'#e8bd65':'#6b9fbd';ctx.globalAlpha=.75;ctx.fillRect(wx,wy,7,9);ctx.globalAlpha=1;}});
   ctx.fillStyle='#d7e5ef';ctx.globalAlpha=.45;for(let x=0;x<900;x+=90){ctx.fillRect(x,0,2,600)}ctx.globalAlpha=1;
  }else{ctx.fillStyle='#347847';ctx.fillRect(0,0,900,600);}
- // Zoom the same circuit geometry to use more of the game view.
- ctx.save();ctx.translate(450,300);ctx.scale(1.06,1.06);ctx.translate(-450,-300);
  if(!city)for(let i=0;i<34;i++){
   const x=(i*193+75)%900,y=(i*127+40)%600;
   if(track.every(p=>distance(p,{x,y})>105)){
@@ -298,7 +309,7 @@ function drawTrack(){
  ctx.restore();ctx.restore();
 }
 function drawCar(c){
- ctx.save();ctx.translate(450,300);ctx.scale(1.06,1.06);ctx.translate(-450,-300);
+ ctx.save();applyCamera();
  ctx.translate(c.x,c.y);ctx.scale(1.12,1.12);
  // Car artwork's nose points up locally; this 90° offset aligns it with its movement vector.
  ctx.rotate(c.angle+Math.PI/2);
@@ -362,8 +373,9 @@ function update(dt){
    c.checkpoint=q.idx;if(q.idx===0){c.lap++;if(c.lap>=+$('laps').value)c.done=true}
   }
  });
+ updateCamera(dt);
  if(cars.filter(c=>c.human).every(c=>c.done)){
-  addStat('trm_circuit_wins');recordMission('circuit',1);running=false;$('status').textContent='🏆 Finished!';
+  addStat('trm_circuit_wins');recordMission('circuit',1);running=false;if(levelGame){completeLevel();$('status').textContent='🏆 LEVEL '+currentLevel+' COMPLETE!';}else $('status').textContent='🏆 Finished!';
   $('pause').textContent='🏆 Finished';draw();
  }
 }
@@ -388,14 +400,14 @@ function frame(ts){
  if(running)raf=requestAnimationFrame(frame);
 }
 function start(){
- endless=$('mode').value==='endless';if(endless){lane=1;obstacles=[];coins=[];endlessTime=0;spawnTimer=0;coinTimer=0;endlessDistance=0;missionDistanceCarry=0;endlessSpeed=2.8;coinCount=0;}else{setup();}$('menu').hidden=true;$('race').style.display='flex';
- $('help').textContent=endless?'Dodge brown barrels and red spikes! A/D or arrow keys to switch lanes. Survive as long as possible.':'P1: WASD + Space for nitro · P2: Arrow keys + Enter for nitro · Complete the required laps to win.';
+ endless=$('mode').value==='endless';if(endless){lane=1;obstacles=[];coins=[];endlessTime=0;spawnTimer=0;coinTimer=0;endlessDistance=0;missionDistanceCarry=0;endlessSpeed=2.8;coinCount=0;}else{setup();cameraX=450;cameraY=300;updateCamera(1000);}$('menu').hidden=true;$('race').style.display='flex';
+ $('help').textContent=endless?'Dodge brown barrels and red spikes! A/D or arrow keys to switch lanes. Survive as long as possible.':levelGame?'LEVEL '+currentLevel+' · Beat the rivals and complete '+$('laps').value+' lap'+(+$('laps').value===1?'':'s')+'. P1: WASD + Space for nitro.':'P1: WASD + Space for nitro · P2: Arrow keys + Enter for nitro · Complete the required laps to win.';
  $('p2info').hidden=+$('players').value!==2;running=true;paused=false;
- $('status').textContent=endless?'Survive!':'Racing';$('pause').textContent='⏸ Pause';
+ $('status').textContent=endless?'Survive!':levelGame?'LEVEL '+currentLevel+' · RACING':'Racing';$('pause').textContent='⏸ Pause';
  last=performance.now();cancelAnimationFrame(raf);draw();raf=requestAnimationFrame(frame);
 }
 function openGameSetup(game){
- $('mode').value=game;
+ levelGame=false;$('mode').value=game;
  $('menu').hidden=false;
  $('homeScreen').hidden=true;
  const race=game==='race';
@@ -416,7 +428,7 @@ function openGameSetup(game){
  $('menu').querySelector('.hero').hidden=true;
  $('menu').querySelector('.sub').textContent=race?'SET UP YOUR RACE':'GET READY TO DODGE THE HAZARDS';
 }
-document.querySelectorAll('[data-game]').forEach(card=>card.addEventListener('click',()=>openGameSetup(card.dataset.game)));
+document.querySelectorAll('[data-game]').forEach(card=>card.addEventListener('click',()=>{if(card.dataset.game==='levels')showMenuScreen('levelsScreen',renderLevels);else openGameSetup(card.dataset.game)}));
 $('gameSetupBack').addEventListener('click',()=>showMenuScreen('homeScreen'));
 document.querySelectorAll('.mode-card').forEach(card=>card.addEventListener('click',()=>{
  $('mode').value=card.dataset.mode;
@@ -429,12 +441,13 @@ $('openMissions').addEventListener('click',()=>showMenuScreen('missionsScreen',r
 $('openTrophies').addEventListener('click',()=>showMenuScreen('trophyScreen',renderTrophies));
 $('missionsBack').addEventListener('click',()=>showMenuScreen('homeScreen'));
 $('trophiesBack').addEventListener('click',()=>showMenuScreen('homeScreen'));
+$('levelsBack').addEventListener('click',()=>showMenuScreen('homeScreen',renderLevels));
 $('garageColors').querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{customColors[selectedCar]=btn.dataset.gcolor;$('garagePreview').style.color=customColors[selectedCar];renderGarage()}));
 $('pause').addEventListener('click',()=>{
  if(!running)return;paused=!paused;$('pause').textContent=paused?'▶ Resume':'⏸ Pause';$('status').textContent=paused?'Paused':'Racing';syncNitroButtons();
 });
 $('back').addEventListener('click',()=>{
- running=false;cancelAnimationFrame(raf);$('race').style.display='none';showMenuScreen('homeScreen');
+ running=false;cancelAnimationFrame(raf);$('race').style.display='none';if(levelGame){levelGame=false;showMenuScreen('levelsScreen',renderLevels)}else showMenuScreen('homeScreen');
 });
 $('players').addEventListener('change',()=>{
  const two=$('players').value==='2';$('p2panel').hidden=!two;$('p2controls').hidden=!two;$('soloHint').hidden=two;
