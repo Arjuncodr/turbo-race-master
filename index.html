@@ -48,6 +48,9 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
 .game-card{min-height:175px;padding:20px}.game-card>span{font-size:2.5rem}.game-card strong{font-size:1.25rem}
 #menu .mode-heading,#menu .mode-picks{display:none}
 @media(max-width:620px){.home-screen{padding:14px;min-height:calc(100vh - 20px)}.home-brand{padding:52px 0 15px}.home-feature-grid{grid-template-columns:1fr}.home-feature-grid .home-card{min-height:95px}.home-game-grid{grid-template-columns:1fr}.game-card{min-height:145px}}
+.endless-instructions{margin-top:10px;border-color:#8ad2ff88;background:linear-gradient(145deg,#132638,#101820)}
+.endless-instructions h3{margin:0 0 10px;color:#a5dcff;letter-spacing:.08em}
+.endless-instructions p{margin:8px 0;color:#d5e0e8;line-height:1.55}
 /* New black-and-white Formula-style mode selection screen */
 .menu{background:linear-gradient(145deg,#080b0f,#1a2028 55%,#080b0f);border:1px solid #ffffff28;padding:clamp(14px,2.5vw,28px)}
 .menu:before{inset:-70%;background:repeating-conic-gradient(from 15deg,#fff 0deg 45deg,#090b0e 45deg 90deg);opacity:.16;filter:none}
@@ -122,7 +125,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
   <div class="home-section-title">PICK A GAME</div>
   <div class="home-game-grid">
     <button class="home-card game-card" type="button" data-game="race"><span>🏁</span><strong>CIRCUIT RACE</strong><small>Race laps, beat the bots and take the podium</small><b>PLAY CIRCUIT RACE →</b></button>
-    <button class="home-card game-card" type="button" data-game="endless"><span>⚡</span><strong>ENDLESS DODGE</strong><small>Switch lanes, dodge hazards and set a record</small><b>PLAY ENDLESS DODGE →</b></button>
+    <button class="home-card game-card" type="button" data-game="endless"><span>⚡</span><strong>ENDLESS DODGE</strong><small>Dodge the spikes and rolling barrels, collect coins, and test your speedy skills as the hazards get faster!</small><b>PLAY ENDLESS DODGE →</b></button>
   </div>
 </section>
 <section id="menu" class="menu" hidden>
@@ -157,6 +160,12 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
       <div id="p2controls" hidden><b>Player 2</b><br>↑ — Accelerate<br>↓ — Brake<br>← / → — Steer</div>
       <div id="soloHint">Stay on the asphalt for maximum grip.</div>
     </div>
+  </div>
+  <div id="endlessInstructions" class="panel endless-instructions" hidden>
+    <h3>⚡ HOW TO PLAY ENDLESS DODGE</h3>
+    <p>Dodge the spikes and rolling barrels, collect the coins, and keep moving!</p>
+    <p>As the game goes on, the barrels and spikes will come towards you faster, so test your speedy skills and see how far you can survive.</p>
+    <p><b>Controls:</b> Press <b>A</b> or <b>←</b> to move left. Press <b>D</b> or <b>→</b> to move right. Collect coins to earn rewards and use <b>Space</b> or the NITRO button for a speed boost.</p>
   </div>
   <button id="start">🏎️ START RACE</button>
   <button id="gameSetupBack" type="button" style="width:100%;margin-top:9px">← BACK TO HOME</button>
@@ -376,6 +385,10 @@ function openGameSetup(game){
  $('soloHint').hidden=!race||$('players').value==='2';
  $('col1').parentElement.hidden=!race;
  $('soloHint').parentElement.parentElement.hidden=!race;
+ $('endlessInstructions').hidden=race;
+ $('menu').querySelector('.grid').style.display=race?'':'none';
+ $('menu').querySelectorAll('.grid')[1].style.display=race?'':'none';
+ $('menu').querySelector('.panel[style*="margin-top:10px"]').style.display=race?'':'none';
  $('menu').querySelector('.hero').hidden=true;
  $('menu').querySelector('.sub').textContent=race?'SET UP YOUR RACE':'GET READY TO DODGE THE HAZARDS';
 }
