@@ -339,7 +339,7 @@ function update(dt){
   if(coinTimer>900){coinTimer=0;coins.push({lane:Math.floor(Math.random()*3),y:-20});}
   obstacles.forEach(o=>o.y+=endlessSpeed*dt/16);obstacles=obstacles.filter(o=>o.y<660);coins.forEach(o=>o.y+=endlessSpeed*dt/16);coins=coins.filter(o=>o.y<660);
   for(const coin of [...coins]){if(coin.lane===lane&&Math.abs(coin.y-505)<34){coins=coins.filter(c=>c!==coin);coinCount++;try{localStorage.setItem('trm_coins',String(wallet()+1))}catch(e){}addStat('trm_total_coins_earned');recordMission('coins',1);renderGarage();}}
-  for(const o of obstacles){if(o.lane===lane&&Math.abs(o.y-505)<42){saveScore(endlessDistance);running=false;nitroActive=false;const medal=medalFor(endlessDistance);$('status').textContent='💥 Crash! '+Math.floor(endlessDistance)+' m'+(medal?' · '+medal+' medal':'')+' · Best '+getBest()+' m';draw();return;}}
+  for(const o of obstacles){if(o.lane===lane&&Math.abs(o.y-505)<42){saveScore(endlessDistance);running=false;const medal=medalFor(endlessDistance);$('status').textContent='💥 Crash! '+Math.floor(endlessDistance)+' m'+(medal?' · '+medal+' medal':'')+' · Best '+getBest()+' m';draw();return;}}
   endlessSpeed=Math.min(9.5,2.8+endlessTime*.16);return;
  }
  cars.forEach(c=>{
