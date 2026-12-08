@@ -219,7 +219,7 @@ const tracks = [
 // Increase the footprint of each circuit by 25%, centred on the world.
 tracks.forEach(points=>points.forEach(p=>{p.x=450+(p.x-450)*1.25;p.y=300+(p.y-300)*1.25;}));
 let colours=['#f04444','#328cff'], cars=[], keys=Object.create(null), running=false, paused=false, raf=0, last=0, track;
-let endless=false, levelGame=false, currentLevel=1, currentBiome=null, levelHazards=[], lane=1, obstacles=[], coins=[], endlessTime=0, spawnTimer=0, coinTimer=0, endlessDistance=0, endlessSpeed=2.8, coinCount=0, selectedCar=0, cameraX=450, cameraY=300; let celebrationTimer=null,celebrationStep=0,shakeUntil=0;
+let endless=false, levelGame=false, currentLevel=1, currentBiome=null, levelHazards=[], lane=1, obstacles=[], coins=[], endlessTime=0, spawnTimer=0, coinTimer=0, endlessDistance=0, endlessSpeed=2.8, coinCount=0, selectedCar=0, cameraX=450, cameraY=300; let celebrationTimer=null,celebrationStep=0,shakeUntil=0,countdownToken=0;
 let customColors=['#f04444','#328cff','#f2d33e','#38c878'];
 let missionDistanceCarry=0;
 const missionPool=[
@@ -324,7 +324,7 @@ loadSettingControls();applySettings();
 function unlockedLevel(){return Math.max(1,Math.min(levelDefs.length,Number(localStorage.getItem('trm_levels_unlocked')||1)))}
 function completedLevels(){try{return JSON.parse(localStorage.getItem('trm_levels_completed')||'[]')}catch(e){return []}}
 function renderLevels(){const unlocked=unlockedLevel(),completed=completedLevels();$('levelsProgress').textContent=completed.length+' / '+levelDefs.length+' cleared';$('levelsGrid').innerHTML='';levelDefs.forEach(level=>{const available=level.id<=unlocked,done=completed.includes(level.id),btn=document.createElement('button');btn.type='button';btn.className='level-card'+(level.boss?' boss-level':'');btn.disabled=!available;btn.innerHTML='<span>'+(level.boss?'👑 BOSS FIGHT · LEVEL ':'LEVEL ')+level.id+'</span><strong>'+level.name+'</strong><small>'+level.trackName+' biome · '+level.laps+' lap'+(level.laps===1?'':'s')+' · '+level.bots+' rival'+(level.bots===1?'':'s')+'</small><b>'+(available?(done?'↻ REPLAY LEVEL':level.boss?'⚔ CHALLENGE THE BOSS':'▶ PLAY LEVEL'):'🔒 LOCKED')+'</b>';btn.addEventListener('click',()=>startLevel(level.id));$('levelsGrid').appendChild(btn)})}
-function startLevel(levelNumber){stopCelebrationMusic();$('levelCompleteOverlay').hidden=true;const level=levelDefs.find(x=>x.id===levelNumber);if(!level||levelNumber>unlockedLevel())return;currentLevel=levelNumber;currentBiome=biomeDefs[level.biome];levelGame=true;$('mode').value='levels';$('players').value='1';$('bots').value=String(level.bots);$('track').value=String(level.track);$('laps').value=String(level.laps);$('levelsScreen').hidden=true;start()}
+function startLevel(levelNumber){countdownToken++;stopCelebrationMusic();$('levelCompleteOverlay').hidden=true;const level=levelDefs.find(x=>x.id===levelNumber);if(!level||levelNumber>unlockedLevel())return;currentLevel=levelNumber;currentBiome=biomeDefs[level.biome];levelGame=true;$('mode').value='levels';$('players').value='1';$('bots').value=String(level.bots);$('track').value=String(level.track);$('laps').value=String(level.laps);$('levelsScreen').hidden=true;start()}
 function completeLevel(){const done=completedLevels();if(!done.includes(currentLevel)){done.push(currentLevel);done.sort((a,b)=>a-b);localStorage.setItem('trm_levels_completed',JSON.stringify(done));recordMission('level',1);if(currentLevel%10===0)addStat('trm_bosses_defeated')}localStorage.setItem('trm_levels_unlocked',String(Math.max(unlockedLevel(),Math.min(levelDefs.length,currentLevel+1))))}
 const garage=[{name:'Starter',cost:0,color:'#f04444',speed:1,boost:1},{name:'Blue Bolt',cost:150,color:'#328cff',speed:1.04,boost:1.25},{name:'Gold Rush',cost:350,color:'#f2d33e',speed:1.08,boost:1.5},{name:'Emerald GT',cost:600,color:'#38c878',speed:1.16,boost:1.15}];
 function wallet(){try{return +(localStorage.getItem('trm_coins')||0)}catch(e){return 0}}
@@ -485,11 +485,16 @@ function frame(ts){
  if(running)raf=requestAnimationFrame(frame);
 }
 function start(){
+ countdownToken++;stopCelebrationMusic();$('levelCompleteOverlay').hidden=true;playStartSound();
  endless=$('mode').value==='endless';if(endless){lane=1;obstacles=[];coins=[];endlessTime=0;spawnTimer=0;coinTimer=0;endlessDistance=0;missionDistanceCarry=0;endlessSpeed=2.8;coinCount=0;}else{setup();cameraX=450;cameraY=300;updateCamera(1000);}$('menu').hidden=true;$('race').style.display='flex';
  $('help').textContent=endless?'Dodge brown barrels and red spikes! A/D or arrow keys to switch lanes. Survive as long as possible.':levelGame?(currentLevel%10===0?'👑 BOSS FIGHT · LEVEL '+currentLevel+' · Defeat the faster boss racer! ':'LEVEL '+currentLevel+' · '+currentBiome.name+' biome · Avoid spikes and rolling barrels! ')+'Complete '+$('laps').value+' lap'+(+$('laps').value===1?'':'s')+'. P1: Arrow keys + Space for nitro.':'P1: Arrow keys + Space for nitro · P2: WASD + Enter for nitro · Complete the required laps to win.';
  $('p2info').hidden=+$('players').value!==2;running=true;paused=false;
  $('status').textContent=endless?'Survive!':levelGame?(currentLevel%10===0?'👑 BOSS FIGHT · LEVEL '+currentLevel:'LEVEL '+currentLevel+' · '+currentBiome.name):'Racing';$('pause').textContent='⏸ Pause';
- last=performance.now();cancelAnimationFrame(raf);draw();raf=requestAnimationFrame(frame);
+ last=performance.now();cancelAnimationFrame(raf);draw();
+ if(!$('raceCountdown').checked||endless){raf=requestAnimationFrame(frame);return}
+ running=false;let count=3,token=++countdownToken;$('status').textContent='GET READY · 3';
+ const tick=()=>{if(token!==countdownToken)return;if(count>1){count--;$('status').textContent='GET READY · '+count;setTimeout(tick,650)}else{$('status').textContent='GO!';running=true;last=performance.now();raf=requestAnimationFrame(frame)}};
+ setTimeout(tick,650);
 }
 function openGameSetup(game){
  levelGame=false;$('mode').value=game;
