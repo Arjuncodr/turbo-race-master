@@ -416,7 +416,7 @@ function drawLevelHazards(){if(!levelGame)return;ctx.save();applyCamera();levelH
 function draw(){
  syncNitroButtons();
  if(endless){drawEndless();return;}
- const shake=$('cameraShake')?.checked&&performance.now()<shakeUntil?(Math.random()-.5)*7:0;ctx.save();ctx.translate(shake,shake);drawTrack();if($('racingEffects')?.checked)drawLevelHazards();cars.forEach(drawCar);ctx.restore();
+ const shake=$('cameraShake')?.checked&&performance.now()<shakeUntil?(Math.random()-.5)*7:0;ctx.save();ctx.translate(shake,shake);drawTrack();drawLevelHazards();cars.forEach(drawCar);if($('racingEffects')?.checked&&running&&!paused){ctx.save();ctx.globalAlpha=.18;ctx.strokeStyle='#ffffff';ctx.lineWidth=2;for(let i=0;i<8;i++){const x=(i*97+performance.now()*.22)%canvas.width;ctx.beginPath();ctx.moveTo(x,canvas.height-18-(i%3)*13);ctx.lineTo(x-24,canvas.height-18-(i%3)*13);ctx.stroke()}ctx.restore()}ctx.restore();
  $('p1info').textContent=`Lap ${Math.min(cars[0].lap+1,+$('laps').value)} / ${$('laps').value} · Speed ${Math.round(Math.abs(cars[0].speed)*35)} km/h · Nitro ${Math.floor(cars[0].nitro)}%`;
  if(cars[1])$('p2stats').textContent=`Lap ${Math.min(cars[1].lap+1,+$('laps').value)} / ${$('laps').value} · Speed ${Math.round(Math.abs(cars[1].speed)*35)} km/h · Nitro ${Math.floor(cars[1].nitro)}%`;
 }
