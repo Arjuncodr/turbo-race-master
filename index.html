@@ -188,7 +188,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
     <div class="panel"><b>Player 1</b><div id="p1info" class="muted">Ready</div></div>
     <div class="panel" id="p2info" hidden><b>Player 2</b><div id="p2stats" class="muted">Ready</div></div>
   </div>
-  <div class="muted" id="help">P1: WASD · P2: Arrow keys · Complete the required laps to win.</div>
+  <div class="muted" id="help">P1: Arrow keys · P2: WASD · Complete the required laps to win.</div>
 </section>
 </main>
 <script>
@@ -391,7 +391,7 @@ function draw(){
 }
 function control(c){
  if(c.human){
-  const p=c.player===0?['w','s','a','d']:['arrowup','arrowdown','arrowleft','arrowright'];
+  const p=c.player===0?['arrowup','arrowdown','arrowleft','arrowright']:['w','s','a','d'];
   return {gas:!!keys[p[0]],brake:!!keys[p[1]],left:!!keys[p[2]],right:!!keys[p[3]]};
  }
  const q=nearest(c),target=track[(q.idx+1)%track.length];
@@ -455,7 +455,7 @@ function frame(ts){
 }
 function start(){
  endless=$('mode').value==='endless';if(endless){lane=1;obstacles=[];coins=[];endlessTime=0;spawnTimer=0;coinTimer=0;endlessDistance=0;missionDistanceCarry=0;endlessSpeed=2.8;coinCount=0;}else{setup();cameraX=450;cameraY=300;updateCamera(1000);}$('menu').hidden=true;$('race').style.display='flex';
- $('help').textContent=endless?'Dodge brown barrels and red spikes! A/D or arrow keys to switch lanes. Survive as long as possible.':levelGame?(currentLevel%10===0?'👑 BOSS FIGHT · LEVEL '+currentLevel+' · Defeat the faster boss racer! ':'LEVEL '+currentLevel+' · '+currentBiome.name+' biome · Avoid spikes and rolling barrels! ')+'Complete '+$('laps').value+' lap'+(+$('laps').value===1?'':'s')+'. P1: WASD + Space for nitro.':'P1: WASD + Space for nitro · P2: Arrow keys + Enter for nitro · Complete the required laps to win.';
+ $('help').textContent=endless?'Dodge brown barrels and red spikes! A/D or arrow keys to switch lanes. Survive as long as possible.':levelGame?(currentLevel%10===0?'👑 BOSS FIGHT · LEVEL '+currentLevel+' · Defeat the faster boss racer! ':'LEVEL '+currentLevel+' · '+currentBiome.name+' biome · Avoid spikes and rolling barrels! ')+'Complete '+$('laps').value+' lap'+(+$('laps').value===1?'':'s')+'. P1: Arrow keys + Space for nitro.':'P1: Arrow keys + Space for nitro · P2: WASD + Enter for nitro · Complete the required laps to win.';
  $('p2info').hidden=+$('players').value!==2;running=true;paused=false;
  $('status').textContent=endless?'Survive!':levelGame?(currentLevel%10===0?'👑 BOSS FIGHT · LEVEL '+currentLevel:'LEVEL '+currentLevel+' · '+currentBiome.name):'Racing';$('pause').textContent='⏸ Pause';
  last=performance.now();cancelAnimationFrame(raf);draw();raf=requestAnimationFrame(frame);
