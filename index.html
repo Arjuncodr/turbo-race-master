@@ -129,6 +129,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
   <div class="home-section-title">PICK A GAME</div>
   <div class="home-game-grid">
     <button class="home-card game-card" type="button" data-game="race"><span>🏁</span><strong>CIRCUIT RACE</strong><small>Race laps, beat the bots and take the podium</small><b>PLAY CIRCUIT RACE →</b></button>
+    <button class="home-card game-card" type="button" data-game="championship"><span>🏆</span><strong>CHAMPIONSHIP</strong><small>Compete across three tracks and earn points to win the trophy</small><b>ENTER CHAMPIONSHIP →</b></button>
     <button class="home-card game-card" type="button" data-game="endless"><span>⚡</span><strong>ENDLESS DODGE</strong><small>Dodge the spikes and rolling barrels, collect coins, and test your speedy skills as the hazards get faster!</small><b>PLAY ENDLESS DODGE →</b></button>
      <button class="home-card game-card" type="button" data-game="levels"><span>🏆</span><strong>LEVELS</strong><small>Race through a campaign of tracks, beat rivals and unlock each new challenge</small><b>PLAY LEVELS →</b></button>
   </div>
@@ -220,8 +221,8 @@ const tracks = [
 // Increase the footprint of each circuit by 25%, centred on the world.
 tracks.forEach(points=>points.forEach(p=>{p.x=450+(p.x-450)*1.25;p.y=300+(p.y-300)*1.25;}));
 let colours=['#f04444','#328cff'], cars=[], keys=Object.create(null), running=false, paused=false, raf=0, last=0, track;
-let endless=false, levelGame=false, currentLevel=1, currentBiome=null, levelHazards=[], lane=1, obstacles=[], coins=[], endlessTime=0, spawnTimer=0, coinTimer=0, endlessDistance=0, endlessSpeed=2.8, coinCount=0, selectedCar=0, cameraX=450, cameraY=300; let celebrationTimer=null,celebrationStep=0,shakeUntil=0,countdownToken=0,backgroundMusicTimer=null,backgroundMusicNote=0;
-let customColors=['#f04444','#328cff','#f2d33e','#38c878'];
+let endless=false, levelGame=false, championship=false, championshipRound=0, championshipPoints=0, currentLevel=1, currentBiome=null, levelHazards=[], lane=1, obstacles=[], coins=[], endlessTime=0, spawnTimer=0, coinTimer=0, endlessDistance=0, endlessSpeed=2.8, coinCount=0, selectedCar=0, cameraX=450, cameraY=300; let celebrationTimer=null,celebrationStep=0,shakeUntil=0,countdownToken=0,backgroundMusicTimer=null,backgroundMusicNote=0;
+let customColors=(()=>{try{return JSON.parse(localStorage.getItem("trm_custom_colors")||'["#f04444","#328cff","#f2d33e","#38c878"]')}catch(e){return ["#f04444","#328cff","#f2d33e","#38c878"]}})();
 let missionDistanceCarry=0;
 const missionPool=[
 {id:'coins5',type:'coins',title:'Pocket Change',desc:'Collect 5 coins in Endless Dodge.',goal:5,reward:25,unit:'coins'},
@@ -303,8 +304,8 @@ function showMenuScreen(id,render){['homeScreen','menu','garageScreen','missions
  function startBackgroundMusic(){stopBackgroundMusic();if(!$('musicToggle').checked||!ensureAudio())return;const notes=[196,247,294,247,220,262,330,262];backgroundMusicTimer=setInterval(()=>{if(!running||!$('musicToggle').checked){stopBackgroundMusic();return}playSound(notes[backgroundMusicNote++%notes.length],.24,'triangle')},520)}
  function startCelebrationMusic(){stopCelebrationMusic();const notes=[523,659,784,1046,988,784,659,784,1046,1318,1046,784];celebrationStep=0;celebrationTimer=setInterval(()=>{playSound(notes[celebrationStep%notes.length],.34,'triangle');celebrationStep++},390);playSound(notes[0],.34,'triangle')}
  function showLevelComplete(){stopBackgroundMusic();const final=currentLevel>=levelDefs.length;$('levelCompleteOverlay').hidden=false;$('levelResultTitle').textContent=final?'🎉 GAME COMPLETED!':'LEVEL COMPLETED!';$('levelResultSubtitle').textContent=final?'You conquered all 30 levels. You are the Turbo Race Master!':'Level '+currentLevel+' conquered! Your next challenge awaits.';$('nextLevelButton').hidden=final;$('exitCelebrationButton').hidden=!final;if(final)startCelebrationMusic()}
- $('nextLevelButton').addEventListener('click',()=>{if(currentLevel<levelDefs.length)startLevel(currentLevel+1)});
- $('exitCelebrationButton').addEventListener('click',()=>{stopCelebrationMusic();$('levelCompleteOverlay').hidden=true;$('race').style.display='none';levelGame=false;showMenuScreen('levelsScreen',renderLevels)});
+ $('nextLevelButton').addEventListener('click',()=>{if(championship){championshipRound++;if(championshipRound<3){$('levelCompleteOverlay').hidden=true;$('track').value=String((championshipRound+1)%4);start()}else finishChampionship()}else if(currentLevel<levelDefs.length)startLevel(currentLevel+1)});
+ $('exitCelebrationButton').addEventListener('click',()=>{stopCelebrationMusic();$('levelCompleteOverlay').hidden=true;$('race').style.display='none';if(championship){championship=false;showMenuScreen('homeScreen')}else{levelGame=false;showMenuScreen('levelsScreen',renderLevels)}});
 
  $('soundVolume').value=soundVolume;$('soundVolumeValue').textContent=soundVolume;
 const settingDefaults={engineVolume:100,controlSensitivity:100,graphicsQuality:'high',cameraShake:false,motionEffects:true,racingEffects:true,menuTheme:'turbo',hudStyle:'classic',showHud:true,difficulty:'normal',tutorials:true,raceCountdown:true,showSpeedometer:true,cameraZoom:'normal',musicToggle:true};
@@ -460,7 +461,7 @@ function update(dt){
  });
  updateCamera(dt);
  if(cars.filter(c=>c.human).every(c=>c.done)){
-  addStat('trm_circuit_wins');recordMission('circuit',1);running=false;if(levelGame){completeLevel();$('status').textContent='🏆 LEVEL '+currentLevel+' COMPLETE!';}else $('status').textContent='🏆 Finished!';
+  addStat('trm_circuit_wins');recordMission('circuit',1);running=false;if(levelGame){completeLevel();$('status').textContent='🏆 LEVEL '+currentLevel+' COMPLETE!';}else if(championship){championshipPoints+=10;$('status').textContent='🏆 Championship race '+(championshipRound+1)+' finished';$('levelCompleteOverlay').hidden=false;$('levelResultTitle').textContent=championshipRound===2?'🏆 FINAL RACE COMPLETE!':'🏁 RACE '+(championshipRound+1)+' COMPLETE!';$('levelResultSubtitle').textContent='You earned 10 points · Championship total: '+championshipPoints+' points';$('nextLevelButton').hidden=championshipRound===2;$('nextLevelButton').textContent=championshipRound===2?'':'NEXT CHAMPIONSHIP RACE →';$('exitCelebrationButton').hidden=championshipRound!==2;$('exitCelebrationButton').textContent='FINISH CHAMPIONSHIP';}else $('status').textContent='🏆 Finished!';
   $('pause').textContent='🏆 Finished';draw();
  }
 }
@@ -484,9 +485,10 @@ function frame(ts){
  if(!paused){update(dt);draw()}
  if(running)raf=requestAnimationFrame(frame);
 }
+function finishChampionship(){stopBackgroundMusic();championship=false;$('levelCompleteOverlay').hidden=false;$('levelResultTitle').textContent='🏆 CHAMPIONSHIP WON!';$('levelResultSubtitle').textContent='Three races completed · '+championshipPoints+' championship points earned. You are the champion!';$('nextLevelButton').hidden=true;$('exitCelebrationButton').hidden=false;$('exitCelebrationButton').textContent='RETURN TO HOME';playFinishSound()}
 function start(){
  countdownToken++;stopCelebrationMusic();stopBackgroundMusic();$('levelCompleteOverlay').hidden=true;playStartSound();
- endless=$('mode').value==='endless';if(endless){lane=1;obstacles=[];coins=[];endlessTime=0;spawnTimer=0;coinTimer=0;endlessDistance=0;missionDistanceCarry=0;endlessSpeed=2.8;coinCount=0;}else{setup();cameraX=450;cameraY=300;updateCamera(1000);}$('menu').hidden=true;$('race').style.display='flex';
+ endless=$('mode').value==='endless';if(championship){$('track').value=String((championshipRound+1)%4);}if(endless){lane=1;obstacles=[];coins=[];endlessTime=0;spawnTimer=0;coinTimer=0;endlessDistance=0;missionDistanceCarry=0;endlessSpeed=2.8;coinCount=0;}else{setup();cameraX=450;cameraY=300;updateCamera(1000);}$('menu').hidden=true;$('race').style.display='flex';
  $('help').textContent=endless?'Dodge brown barrels and red spikes! A/D or arrow keys to switch lanes. Survive as long as possible.':levelGame?(currentLevel%10===0?'👑 BOSS FIGHT · LEVEL '+currentLevel+' · Defeat the faster boss racer! ':'LEVEL '+currentLevel+' · '+currentBiome.name+' biome · Avoid spikes and rolling barrels! ')+'Complete '+$('laps').value+' lap'+(+$('laps').value===1?'':'s')+'. P1: Arrow keys + Space for nitro.':'P1: Arrow keys + Space for nitro · P2: WASD + Enter for nitro · Complete the required laps to win.';
  $('p2info').hidden=+$('players').value!==2;running=true;paused=false;
  $('status').textContent=endless?'Survive!':levelGame?(currentLevel%10===0?'👑 BOSS FIGHT · LEVEL '+currentLevel:'LEVEL '+currentLevel+' · '+currentBiome.name):'Racing';$('pause').textContent='⏸ Pause';
@@ -497,11 +499,11 @@ function start(){
  setTimeout(tick,650);
 }
 function openGameSetup(game){
- levelGame=false;$('mode').value=game;
+ levelGame=false;championship=game==='championship';if(championship){championshipRound=0;championshipPoints=0;}$('mode').value=game==='endless'?'endless':'race';
  $('menu').hidden=false;
  $('homeScreen').hidden=true;
- const race=game==='race';
- $('start').textContent=race?'🏎️ START RACE':'⚡ START ENDLESS DODGE';
+ const race=game==='race'||game==='championship';
+ $('start').textContent=game==='championship'?'🏆 START CHAMPIONSHIP':race?'🏎️ START RACE':'⚡ START ENDLESS DODGE';
  $('players').parentElement.hidden=!race;
  $('bots').parentElement.hidden=!race;
  $('track').parentElement.hidden=!race;
@@ -516,7 +518,7 @@ function openGameSetup(game){
  $('menu').querySelectorAll('.grid')[1].style.display=race?'':'none';
  $('menu').querySelector('.panel[style*="margin-top:10px"]').style.display=race?'':'none';
  $('menu').querySelector('.hero').hidden=true;
- $('menu').querySelector('.sub').textContent=race?'SET UP YOUR RACE':'GET READY TO DODGE THE HAZARDS';
+ $('menu').querySelector('.sub').textContent=game==='championship'?'THREE RACES · ONE CHAMPION':race?'SET UP YOUR RACE':'GET READY TO DODGE THE HAZARDS';
 }
 document.querySelectorAll('[data-game]').forEach(card=>card.addEventListener('click',()=>{if(card.dataset.game==='levels')showMenuScreen('levelsScreen',renderLevels);else openGameSetup(card.dataset.game)}));
 $('gameSetupBack').addEventListener('click',()=>showMenuScreen('homeScreen'));
@@ -532,7 +534,7 @@ $('openTrophies').addEventListener('click',()=>showMenuScreen('trophyScreen',ren
 $('missionsBack').addEventListener('click',()=>showMenuScreen('homeScreen'));
 $('trophiesBack').addEventListener('click',()=>showMenuScreen('homeScreen'));
 $('levelsBack').addEventListener('click',()=>showMenuScreen('homeScreen',renderLevels));
-$('garageColors').querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{customColors[selectedCar]=btn.dataset.gcolor;$('garagePreview').style.color=customColors[selectedCar];renderGarage()}));
+$('garageColors').querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{customColors[selectedCar]=btn.dataset.gcolor;try{localStorage.setItem('trm_custom_colors',JSON.stringify(customColors))}catch(e){}$('garagePreview').style.color=customColors[selectedCar];renderGarage()}));
 $('pause').addEventListener('click',()=>{
  if(!running)return;paused=!paused;$('pause').textContent=paused?'▶ Resume':'⏸ Pause';$('status').textContent=paused?'Paused':'Racing';syncNitroButtons();
 });
