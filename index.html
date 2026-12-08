@@ -100,7 +100,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
 .flag{clip-path:none;border-radius:2px 2px 0 0;box-shadow:0 0 0 1px #ffffff88,0 8px 18px #000b}
 .flag:after{content:"";position:absolute;left:50%;top:98%;width:7px;height:clamp(70px,12vw,118px);transform:translateX(-50%);background:linear-gradient(90deg,#bfc5cc 0%,#fff 35%,#fff 65%,#aeb5bd 100%);border:1px solid #fff;border-radius:4px;box-shadow:0 0 10px #fff8,0 4px 9px #000b}
 
-.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.settings-panel{display:flex;flex-direction:column;gap:10px}.settings-panel h3{margin:0;color:var(--setting-accent,#a5f4d9)}.settings-panel label:not(.setting-check){display:flex;justify-content:space-between;gap:10px;align-items:center}.settings-panel input[type=range]{width:100%;accent-color:var(--setting-accent,#a5f4d9)}.settings-panel select{width:100%}.settings-panel p{margin:2px 0;color:#d4e0e8}.setting-check{display:flex;align-items:center;gap:9px}.setting-check input{accent-color:var(--setting-accent,#a5f4d9);width:18px;height:18px}.settings-panel button,.import-label{display:block;text-align:center;padding:10px;background:#263b4a;border:1px solid #718594;border-radius:9px;cursor:pointer}.settings-panel input[type=file]{max-width:100%}.danger-button{border-color:#ff6475!important;background:#54202d!important}@media(max-width:700px){.settings-grid{grid-template-columns:1fr}}body.theme-red{--setting-accent:#ff7777}body.theme-green{--setting-accent:#75e5a2}body.theme-purple{--setting-accent:#c89aff}body.theme-turbo{--setting-accent:#a5f4d9}body.no-motion *{transition:none!important;animation:none!important}body.quality-low canvas{image-rendering:pixelated}body.quality-medium canvas{image-rendering:auto}body.quality-high canvas{image-rendering:high-quality}body.hud-hidden #gameHud{display:none}
+#race{position:relative}.level-overlay{position:absolute;inset:55px 0 auto;z-index:30;min-height:250px;padding:20px;display:grid;place-items:center;background:#071018ed;border:2px solid #ffd76b;border-radius:16px;box-shadow:0 12px 45px #000c}.level-overlay[hidden]{display:none}.level-result{display:flex;align-items:center;justify-content:center;gap:clamp(10px,4vw,36px);text-align:center}.level-result>div{max-width:520px}.level-result h2{font-size:clamp(1.5rem,5vw,3rem);margin:0;color:#ffe28a}.level-result p{color:#dce7ef}.result-trophy{font-size:clamp(2rem,7vw,4rem)}.level-result button{display:block;width:100%;margin:12px auto 0;padding:14px;font-weight:950;background:#087e68;border-color:#a5f4d9}.level-result #exitCelebrationButton{background:#54202d;border-color:#ff8799}.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.settings-panel{display:flex;flex-direction:column;gap:10px}.settings-panel h3{margin:0;color:var(--setting-accent,#a5f4d9)}.settings-panel label:not(.setting-check){display:flex;justify-content:space-between;gap:10px;align-items:center}.settings-panel input[type=range]{width:100%;accent-color:var(--setting-accent,#a5f4d9)}.settings-panel select{width:100%}.settings-panel p{margin:2px 0;color:#d4e0e8}.setting-check{display:flex;align-items:center;gap:9px}.setting-check input{accent-color:var(--setting-accent,#a5f4d9);width:18px;height:18px}.settings-panel button,.import-label{display:block;text-align:center;padding:10px;background:#263b4a;border:1px solid #718594;border-radius:9px;cursor:pointer}.settings-panel input[type=file]{max-width:100%}.danger-button{border-color:#ff6475!important;background:#54202d!important}@media(max-width:700px){.settings-grid{grid-template-columns:1fr}}body.theme-red{--setting-accent:#ff7777}body.theme-green{--setting-accent:#75e5a2}body.theme-purple{--setting-accent:#c89aff}body.theme-turbo{--setting-accent:#a5f4d9}body.no-motion *{transition:none!important;animation:none!important}body.quality-low canvas{image-rendering:pixelated}body.quality-medium canvas{image-rendering:auto}body.quality-high canvas{image-rendering:high-quality}body.hud-hidden #gameHud{display:none}
 .settings-trigger{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:20;white-space:nowrap}
 .version-area{position:absolute;top:14px;right:14px;z-index:20}.version-trigger{display:block;list-style:none;background:#171d25;border:1px solid #d5d9df;border-radius:10px;padding:9px 14px;font-weight:900;letter-spacing:.06em}.version-trigger::-webkit-details-marker{display:none}.version-area[open] .version-trigger{border-color:#a5f4d9}.version-popup{position:absolute;top:calc(100% + 8px);right:0;min-width:125px;padding:12px 16px;text-align:center;background:#101820;border:1px solid #aeb8c3;border-radius:11px;box-shadow:0 14px 35px #000b;font-weight:900}.version-popup{margin-top:8px}@media(max-width:620px){.version-area{top:10px;right:10px}}
 .levels-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.levels-grid{max-height:calc(100vh - 270px);min-height:220px;overflow-y:auto;overscroll-behavior:contain;padding:4px 8px 12px 4px;scrollbar-gutter:stable}.level-card.boss-level{border:2px solid #ff536d;background:linear-gradient(145deg,#54202d,#171820)}.level-card.boss-level span,.level-card.boss-level b{color:#ff8799}.level-card.boss-level strong:before{content:'👑 '}.level-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:132px;padding:15px;text-align:left;background:linear-gradient(145deg,#263545,#111820);border:1px solid #ffffff45;border-radius:12px}.level-card:hover:not(:disabled){border-color:#a5f4d9;transform:translateY(-2px)}.level-card:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.65)}.level-card span{color:#a5f4d9;font-size:.75rem;font-weight:950;letter-spacing:.14em}.level-card strong{font-size:1.08rem}.level-card small{color:#bdcbd5;line-height:1.4}.level-card b{margin-top:auto;color:#ffd76b;font-size:.78rem;letter-spacing:.07em}@media(max-width:620px){.home-game-grid,.levels-grid{grid-template-columns:1fr}.game-card{min-height:145px}}
@@ -192,7 +192,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
 
 <section id="race">
   <div class="racebar"><strong>🏁 TURBO RACE MASTER</strong><span id="status">Racing</span></div>
-  <canvas id="screen" width="900" height="600" aria-label="Top-down racing track"></canvas>
+  <canvas id="screen" width="900" height="600" aria-label="Top-down racing track"></canvas><div id="levelCompleteOverlay" class="level-overlay" hidden><div class="level-result"><span class="result-trophy">🏆</span><div><h2 id="levelResultTitle">LEVEL COMPLETED!</h2><p id="levelResultSubtitle"></p><button id="nextLevelButton">GO TO NEXT LEVEL →</button><button id="exitCelebrationButton" hidden>EXIT CELEBRATION</button></div><span class="result-trophy">🏆</span></div></div>
   <div class="actions"><button id="boostBtn" class="boost-btn">⚡ P1 NITRO (SPACE)</button><button id="boostBtn2" class="boost-btn">⚡ P2 NITRO (ENTER)</button><button id="pause">⏸ Pause</button><button id="restart">↻ Restart</button><button id="back">Main menu</button></div>
   <div class="stats">
     <div class="panel"><b>Player 1</b><div id="p1info" class="muted">Ready</div></div>
@@ -219,7 +219,7 @@ const tracks = [
 // Increase the footprint of each circuit by 25%, centred on the world.
 tracks.forEach(points=>points.forEach(p=>{p.x=450+(p.x-450)*1.25;p.y=300+(p.y-300)*1.25;}));
 let colours=['#f04444','#328cff'], cars=[], keys=Object.create(null), running=false, paused=false, raf=0, last=0, track;
-let endless=false, levelGame=false, currentLevel=1, currentBiome=null, levelHazards=[], lane=1, obstacles=[], coins=[], endlessTime=0, spawnTimer=0, coinTimer=0, endlessDistance=0, endlessSpeed=2.8, coinCount=0, selectedCar=0, cameraX=450, cameraY=300;
+let endless=false, levelGame=false, currentLevel=1, currentBiome=null, levelHazards=[], lane=1, obstacles=[], coins=[], endlessTime=0, spawnTimer=0, coinTimer=0, endlessDistance=0, endlessSpeed=2.8, coinCount=0, selectedCar=0, cameraX=450, cameraY=300; let celebrationTimer=null,celebrationStep=0,shakeUntil=0;
 let customColors=['#f04444','#328cff','#f2d33e','#38c878'];
 let missionDistanceCarry=0;
 const missionPool=[
@@ -291,16 +291,24 @@ function showMenuScreen(id,render){['homeScreen','menu','garageScreen','missions
  let audioContext=null,masterGain=null,engineOsc=null,engineGain=null;
  function ensureAudio(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;if(!audioContext){audioContext=new AC();masterGain=audioContext.createGain();masterGain.connect(audioContext.destination);engineOsc=audioContext.createOscillator();engineGain=audioContext.createGain();engineOsc.type='sawtooth';engineOsc.frequency.value=65;engineGain.gain.value=0;engineOsc.connect(engineGain);engineGain.connect(masterGain);engineOsc.start()}if(audioContext.state==='suspended')audioContext.resume();masterGain.gain.setTargetAtTime(soundVolume/100*.12,audioContext.currentTime,.02);return true}
  function playSound(freq=440,duration=.12,wave='sine'){if(soundVolume<=0)return;try{if(!ensureAudio())return;const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type=wave;osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.5,audioContext.currentTime+.015);gain.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+duration);osc.connect(gain);gain.connect(masterGain);osc.start();osc.stop(audioContext.currentTime+duration+.02)}catch(e){}}
- function updateEngineSound(){try{if(!ensureAudio()||!engineOsc)return;let speed=0;if(running&&!paused){if(endless)speed=endlessSpeed/9.5;else speed=Math.max(0,...cars.filter(c=>c.human&&!c.done).map(c=>Math.abs(c.speed)/2.65));}const now=audioContext.currentTime;engineOsc.frequency.setTargetAtTime(58+Math.min(1,speed)*125,now,.08);engineGain.gain.setTargetAtTime(running&&!paused&&speed>.015?.10:0,now,.12)}catch(e){}}
+ function updateEngineSound(){try{if(!ensureAudio()||!engineOsc)return;let speed=0;if(running&&!paused){if(endless)speed=endlessSpeed/9.5;else speed=Math.max(0,...cars.filter(c=>c.human&&!c.done).map(c=>Math.abs(c.speed)/2.65));}const now=audioContext.currentTime;engineOsc.frequency.setTargetAtTime(58+Math.min(1,speed)*125,now,.08);engineGain.gain.setTargetAtTime(running&&!paused&&speed>.015?.10*(Number($('engineVolume')?.value||100)/100):0,now,.12)}catch(e){}}
  function playCoinSound(){playSound(1046,.09,'sine');setTimeout(()=>playSound(1568,.12,'sine'),75)}
  function playCelebrationSound(){[523,659,784,1046].forEach((freq,i)=>setTimeout(()=>playSound(freq,.22,'triangle'),i*135))}
+ function playStartSound(){playSound(180,.18,'sawtooth');setTimeout(()=>playSound(360,.22,'sawtooth'),100)}
+ function playCrashSound(){playSound(115,.32,'square');setTimeout(()=>playSound(75,.25,'sawtooth'),90)}
+ function playFinishSound(){[659,784,988,1318].forEach((f,i)=>setTimeout(()=>playSound(f,.3,'triangle'),i*150))}
+ function stopCelebrationMusic(){if(celebrationTimer){clearInterval(celebrationTimer);celebrationTimer=null}celebrationStep=0}
+ function startCelebrationMusic(){stopCelebrationMusic();const notes=[523,659,784,1046,988,784,659,784,1046,1318,1046,784];celebrationStep=0;celebrationTimer=setInterval(()=>{playSound(notes[celebrationStep%notes.length],.34,'triangle');celebrationStep++},390);playSound(notes[0],.34,'triangle')}
+ function showLevelComplete(){const final=currentLevel>=levelDefs.length;$('levelCompleteOverlay').hidden=false;$('levelResultTitle').textContent=final?'🎉 GAME COMPLETED!':'LEVEL COMPLETED!';$('levelResultSubtitle').textContent=final?'You conquered all 30 levels. You are the Turbo Race Master!':'Level '+currentLevel+' conquered! Your next challenge awaits.';$('nextLevelButton').hidden=final;$('exitCelebrationButton').hidden=!final;if(final)startCelebrationMusic()}
+ $('nextLevelButton').addEventListener('click',()=>{if(currentLevel<levelDefs.length)startLevel(currentLevel+1)});
+ $('exitCelebrationButton').addEventListener('click',()=>{stopCelebrationMusic();$('levelCompleteOverlay').hidden=true;$('race').style.display='none';levelGame=false;showMenuScreen('levelsScreen',renderLevels)});
 
  $('soundVolume').value=soundVolume;$('soundVolumeValue').textContent=soundVolume;
 const settingDefaults={engineVolume:100,controlSensitivity:100,graphicsQuality:'high',cameraShake:false,motionEffects:true,racingEffects:true,menuTheme:'turbo',hudStyle:'classic',showHud:true,difficulty:'normal',tutorials:true,raceCountdown:true,showSpeedometer:true,cameraZoom:'normal',musicToggle:true};
 function readSetting(k){try{const v=localStorage.getItem('trm_setting_'+k);return v===null?settingDefaults[k]:v}catch(e){return settingDefaults[k]}}
 function saveSetting(k,v){try{localStorage.setItem('trm_setting_'+k,String(v))}catch(e){}}
 function loadSettingControls(){Object.entries(settingDefaults).forEach(([k])=>{const el=$(k);if(!el)return;const v=readSetting(k);if(el.type==='checkbox')el.checked=v==='true'||v===true;else el.value=v})}
-function applySettings(){document.body.classList.remove('theme-red','theme-green','theme-purple','theme-turbo','quality-low','quality-medium','quality-high','no-motion','hud-hidden');document.body.classList.add('theme-'+$('menuTheme').value,'quality-'+$('graphicsQuality').value);if(!$('motionEffects').checked)document.body.classList.add('no-motion');if(!$('showHud').checked)document.body.classList.add('hud-hidden')}
+function applySettings(){document.body.classList.remove('theme-red','theme-green','theme-purple','theme-turbo','quality-low','quality-medium','quality-high','no-motion','hud-hidden');document.body.classList.add('theme-'+$('menuTheme').value,'quality-'+$('graphicsQuality').value);if(!$('motionEffects').checked)document.body.classList.add('no-motion');if(!$('showHud').checked||!$('showSpeedometer').checked)document.body.classList.add('hud-hidden');$('help').hidden=!$('tutorials').checked}
 $('soundVolume').addEventListener('input',e=>{soundVolume=+e.target.value;$('soundVolumeValue').textContent=soundVolume;if($('muteSounds').checked){$('muteSounds').checked=false;saveSetting('muted',false)}try{localStorage.setItem('trm_sound_volume',String(soundVolume))}catch(err){}if(masterGain&&audioContext)masterGain.gain.setTargetAtTime(soundVolume/100*.12,audioContext.currentTime,.01)});
 $('engineVolume').addEventListener('input',e=>{$('engineVolumeValue').textContent=e.target.value;saveSetting('engineVolume',e.target.value)});
 $('controlSensitivity').addEventListener('input',e=>{$('controlSensitivityValue').textContent=e.target.value;saveSetting('controlSensitivity',e.target.value)});
@@ -316,7 +324,7 @@ loadSettingControls();applySettings();
 function unlockedLevel(){return Math.max(1,Math.min(levelDefs.length,Number(localStorage.getItem('trm_levels_unlocked')||1)))}
 function completedLevels(){try{return JSON.parse(localStorage.getItem('trm_levels_completed')||'[]')}catch(e){return []}}
 function renderLevels(){const unlocked=unlockedLevel(),completed=completedLevels();$('levelsProgress').textContent=completed.length+' / '+levelDefs.length+' cleared';$('levelsGrid').innerHTML='';levelDefs.forEach(level=>{const available=level.id<=unlocked,done=completed.includes(level.id),btn=document.createElement('button');btn.type='button';btn.className='level-card'+(level.boss?' boss-level':'');btn.disabled=!available;btn.innerHTML='<span>'+(level.boss?'👑 BOSS FIGHT · LEVEL ':'LEVEL ')+level.id+'</span><strong>'+level.name+'</strong><small>'+level.trackName+' biome · '+level.laps+' lap'+(level.laps===1?'':'s')+' · '+level.bots+' rival'+(level.bots===1?'':'s')+'</small><b>'+(available?(done?'↻ REPLAY LEVEL':level.boss?'⚔ CHALLENGE THE BOSS':'▶ PLAY LEVEL'):'🔒 LOCKED')+'</b>';btn.addEventListener('click',()=>startLevel(level.id));$('levelsGrid').appendChild(btn)})}
-function startLevel(levelNumber){const level=levelDefs.find(x=>x.id===levelNumber);if(!level||levelNumber>unlockedLevel())return;currentLevel=levelNumber;currentBiome=biomeDefs[level.biome];levelGame=true;$('mode').value='levels';$('players').value='1';$('bots').value=String(level.bots);$('track').value=String(level.track);$('laps').value=String(level.laps);$('levelsScreen').hidden=true;start()}
+function startLevel(levelNumber){stopCelebrationMusic();$('levelCompleteOverlay').hidden=true;const level=levelDefs.find(x=>x.id===levelNumber);if(!level||levelNumber>unlockedLevel())return;currentLevel=levelNumber;currentBiome=biomeDefs[level.biome];levelGame=true;$('mode').value='levels';$('players').value='1';$('bots').value=String(level.bots);$('track').value=String(level.track);$('laps').value=String(level.laps);$('levelsScreen').hidden=true;start()}
 function completeLevel(){const done=completedLevels();if(!done.includes(currentLevel)){done.push(currentLevel);done.sort((a,b)=>a-b);localStorage.setItem('trm_levels_completed',JSON.stringify(done));recordMission('level',1);if(currentLevel%10===0)addStat('trm_bosses_defeated')}localStorage.setItem('trm_levels_unlocked',String(Math.max(unlockedLevel(),Math.min(levelDefs.length,currentLevel+1))))}
 const garage=[{name:'Starter',cost:0,color:'#f04444',speed:1,boost:1},{name:'Blue Bolt',cost:150,color:'#328cff',speed:1.04,boost:1.25},{name:'Gold Rush',cost:350,color:'#f2d33e',speed:1.08,boost:1.5},{name:'Emerald GT',cost:600,color:'#38c878',speed:1.16,boost:1.15}];
 function wallet(){try{return +(localStorage.getItem('trm_coins')||0)}catch(e){return 0}}
@@ -350,9 +358,9 @@ function setup(){
   cars.push({x:a.x-Math.cos(ang)*Math.floor(i/2)*35-nx*(i%2)*26,y:a.y-Math.sin(ang)*Math.floor(i/2)*35-ny*(i%2)*26,angle:ang,speed:0,color:isBoss?'#ff3157':i<humans?colours[i]:['#f2d33e','#38c878'][i-humans],human:i<humans,player:i,lap:0,checkpoint:0,done:false,nitro:100,nitroActive:false,nitroTime:0,boss:isBoss});
  }
 }
-const CAMERA_SCALE=.78;
-function updateCamera(dt){if(!cars.length)return;const focus=cars.find(c=>c.human)||cars[0],pad=28,maxX=(canvas.width/2-pad)/CAMERA_SCALE,minX=900-maxX,maxY=(canvas.height/2-pad)/CAMERA_SCALE,minY=600-maxY;const targetX=Math.max(minX,Math.min(maxX,focus.x)),targetY=Math.max(minY,Math.min(maxY,focus.y)),blend=1-Math.pow(.001,dt/1000);cameraX+=(targetX-cameraX)*blend;cameraY+=(targetY-cameraY)*blend}
-function applyCamera(){ctx.translate(canvas.width/2-cameraX*CAMERA_SCALE,canvas.height/2-cameraY*CAMERA_SCALE);ctx.scale(CAMERA_SCALE,CAMERA_SCALE)}
+function CAMERA_SCALE(){const z=$('cameraZoom')?.value||'normal';return z==='close'?.9:z==='wide'?.66:.78}
+function updateCamera(dt){if(!cars.length)return;const scale=CAMERA_SCALE(),focus=cars.find(c=>c.human)||cars[0],pad=28,maxX=(canvas.width/2-pad)/scale,minX=900-maxX,maxY=(canvas.height/2-pad)/scale,minY=600-maxY;const targetX=Math.max(minX,Math.min(maxX,focus.x)),targetY=Math.max(minY,Math.min(maxY,focus.y)),blend=1-Math.pow(.001,dt/1000);cameraX+=(targetX-cameraX)*blend;cameraY+=(targetY-cameraY)*blend}
+function applyCamera(){const s=CAMERA_SCALE();ctx.translate(canvas.width/2-cameraX*s,canvas.height/2-cameraY*s);ctx.scale(s,s)}
 function drawTrack(){
  const city=currentBiome?currentBiome.kind==='city':track===tracks[3];
  const ground=currentBiome?currentBiome.ground:(city?'#101d35':'#347847');
@@ -408,7 +416,7 @@ function drawLevelHazards(){if(!levelGame)return;ctx.save();applyCamera();levelH
 function draw(){
  syncNitroButtons();
  if(endless){drawEndless();return;}
- drawTrack();drawLevelHazards();cars.forEach(drawCar);
+ const shake=$('cameraShake')?.checked&&performance.now()<shakeUntil?(Math.random()-.5)*7:0;ctx.save();ctx.translate(shake,shake);drawTrack();if($('racingEffects')?.checked)drawLevelHazards();cars.forEach(drawCar);ctx.restore();
  $('p1info').textContent=`Lap ${Math.min(cars[0].lap+1,+$('laps').value)} / ${$('laps').value} · Speed ${Math.round(Math.abs(cars[0].speed)*35)} km/h · Nitro ${Math.floor(cars[0].nitro)}%`;
  if(cars[1])$('p2stats').textContent=`Lap ${Math.min(cars[1].lap+1,+$('laps').value)} / ${$('laps').value} · Speed ${Math.round(Math.abs(cars[1].speed)*35)} km/h · Nitro ${Math.floor(cars[1].nitro)}%`;
 }
@@ -418,8 +426,8 @@ function control(c){
   return {gas:!!keys[p[0]],brake:!!keys[p[1]],left:!!keys[p[2]],right:!!keys[p[3]]};
  }
  const q=nearest(c),target=track[(q.idx+1)%track.length];
- const want=Math.atan2(target.y-c.y,target.x-c.x),diff=Math.atan2(Math.sin(want-c.angle),Math.cos(want-c.angle));
- return {gas:true,brake:false,left:diff<-.08,right:diff>.08};
+ const want=Math.atan2(target.y-c.y,target.x-c.x),diff=Math.atan2(Math.sin(want-c.angle),Math.cos(want-c.angle)),d=$('difficulty')?.value||'normal',threshold=d==='easy'?.14:.08;
+ return {gas:true,brake:false,left:diff<-threshold,right:diff>threshold};
 }
 function update(dt){
  updateEngineSound();
@@ -440,12 +448,12 @@ function update(dt){
    else c.nitro=Math.min(100,c.nitro+8*dt/1000);
   }
   const z=control(c),steer=(z.right?1:0)-(z.left?1:0);
-  const boostFactor=c.human&&c.nitroActive?1.65*garage[selectedCar].boost:c.boss?1.22:1;
+  const d=$('difficulty')?.value||'normal',botFactor=d==='easy'?.9:d==='hard'?1.12:1;const boostFactor=c.human&&c.nitroActive?1.65*garage[selectedCar].boost:c.boss?1.22*botFactor:c.human?1:botFactor;
   if(z.gas)c.speed=Math.min(2.65*boostFactor,c.speed+.0019*dt*(c.nitroActive?1.25:1));else c.speed*=Math.pow(.994,dt);
   if(z.brake)c.speed=Math.max(0,c.speed-.0045*dt);
-  c.angle+=steer*.0027*dt*(.35+Math.min(Math.abs(c.speed)/2.65,1)*.65)*(c.speed>=0?1:-1);
+  c.angle+=steer*.0027*(Number($('controlSensitivity')?.value||100)/100)*dt*(.35+Math.min(Math.abs(c.speed)/2.65,1)*.65)*(c.speed>=0?1:-1);
   c.x+=Math.cos(c.angle)*c.speed*dt;c.y+=Math.sin(c.angle)*c.speed*dt;
-  const q=nearest(c);if(levelGame&&c.human&&levelHazards.some(h=>{const a=track[h.segment],b=track[(h.segment+1)%track.length];return distance(c,{x:a.x+(b.x-a.x)*h.t,y:a.y+(b.y-a.y)*h.t})<28;})){running=false;c.speed=0;$('status').textContent='💥 You hit a '+(levelHazards.some(h=>{const a=track[h.segment],b=track[(h.segment+1)%track.length];return h.type==='barrel'&&distance(c,{x:a.x+(b.x-a.x)*h.t,y:a.y+(b.y-a.y)*h.t})<28;})?'rolling barrel':'spike')+'! Try the level again.';return;}if(q.d>56)c.speed*=Math.pow(.985,dt);
+  const q=nearest(c);if(levelGame&&c.human&&levelHazards.some(h=>{const a=track[h.segment],b=track[(h.segment+1)%track.length];return distance(c,{x:a.x+(b.x-a.x)*h.t,y:a.y+(b.y-a.y)*h.t})<28;})){running=false;c.speed=0;shakeUntil=performance.now()+450;playCrashSound();$('status').textContent='💥 You hit a '+(levelHazards.some(h=>{const a=track[h.segment],b=track[(h.segment+1)%track.length];return h.type==='barrel'&&distance(c,{x:a.x+(b.x-a.x)*h.t,y:a.y+(b.y-a.y)*h.t})<28;})?'rolling barrel':'spike')+'! Try the level again.';return;}if(q.d>56)c.speed*=Math.pow(.985,dt);
   if(q.idx!==c.checkpoint&&q.idx===(c.checkpoint+1)%track.length){
    c.checkpoint=q.idx;if(q.idx===0){c.lap++;if(c.lap>=+$('laps').value)c.done=true}
   }
@@ -511,7 +519,7 @@ document.querySelectorAll('.mode-card').forEach(card=>card.addEventListener('cli
  $('mode').value=card.dataset.mode;
  document.querySelectorAll('.mode-card').forEach(x=>x.classList.toggle('active',x===card));
 }));
-$('start').addEventListener('click',start);$('restart').addEventListener('click',start);
+$('start').addEventListener('click',start);$('restart').addEventListener('click',()=>{stopCelebrationMusic();$('levelCompleteOverlay').hidden=true;start()});
 $('openGarage').addEventListener('click',()=>showMenuScreen('garageScreen',renderGarage));
 $('garageBack').addEventListener('click',()=>showMenuScreen('homeScreen'));
 $('openMissions').addEventListener('click',()=>showMenuScreen('missionsScreen',renderMissions));
