@@ -239,11 +239,11 @@ const biomeDefs=[
 {name:'Lunar Outpost',ground:'#545b69',accent:'#d9e5f4',kind:'moon'}
 ];
 const levelNames=[
-'Forest Canopy Sprint','Sunscorch Dunes Dash','Frostbite Tundra Run','Volcanic Ridge Rally','Neon Skyline Circuit','Tropical Tempest Trail','Coastal Cliff Challenge','Autumn Valley Race','Crystal Cavern Rush','Lunar Boss Showdown',
-'Whispering Woods GP','Mirage Mesa Rally','Glacier Pass Challenge','Magma Core Circuit','Cyber District Dash','Jungle River Run','Seabreeze Grand Prix','Copperleaf Cup','Prism Mine Pursuit','Desert Titan Showdown',
-'Ancient Grove Endurance','Golden Sands Championship','Icebound Summit Sprint','Inferno Crater Cup','Neon Night Championship','Rainforest Gauntlet','Storm Coast Circuit','Redwood Ridge Rally','Crystal Labyrinth GP','Lunar Overlord Showdown'
+'Sunscorch Dunes Sprint','Mirage Mesa Dash','Golden Sands Rally','Cactus Canyon Circuit','Dust Devil Run','Oasis Outback Challenge','Red Rock Ridge Race','Sahara Sunset Sprint','Scorching Badlands GP','Desert King Showdown',
+'Whispering Woods Sprint','Emerald Canopy Dash','Mossy Creek Rally','Ancient Grove Circuit','Fern Valley Run','Wildwood Challenge','Pinecone Pass Race','Rainforest Trail Sprint','Timberland Grand Prix','Forest Guardian Showdown',
+'Lunar Base Sprint','Moon Dust Dash','Crater Valley Rally','Starlight Circuit','Orbit Outpost Run','Meteor Shower Challenge','Dark Side Ridge Race','Cosmic Canyon Sprint','Galaxy Gateway GP','Lunar Overlord Showdown'
 ];
-const levelDefs=Array.from({length:30},(_,i)=>{const biome=i%10,boss=(i+1)%10===0;return{id:i+1,name:levelNames[i],track:biome%4,trackName:biomeDefs[biome].name,biome,bots:boss?2:Math.min(2,Math.floor(i/5)),laps:boss?5:Math.min(4,1+Math.floor(i/7)),boss}});
+const levelDefs=Array.from({length:30},(_,i)=>{const biome=[1,0,9][Math.floor(i/10)],boss=(i+1)%10===0;return{id:i+1,name:levelNames[i],track:i%4,trackName:biomeDefs[biome].name,biome,bots:boss?2:Math.min(2,Math.floor(i/5)),laps:boss?5:Math.min(4,1+Math.floor(i/7)),boss}});
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dailyMissionDefs(){const day=dayKey(),seed=day.split('-').join('').split('').reduce((n,d)=>n*31+Number(d),7);return ['coins','distance','circuit','level'].map((type,i)=>{const choices=missionPool.filter(m=>m.type===type);return choices[(seed+i*17)%choices.length]})}
 let missionDefs=dailyMissionDefs();
