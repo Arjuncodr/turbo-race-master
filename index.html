@@ -221,7 +221,7 @@ const tracks = [
  ];
 // Increase the footprint of each circuit by 25%, centred on the world.
 tracks.forEach(points=>points.forEach(p=>{p.x=450+(p.x-450)*1.25;p.y=300+(p.y-300)*1.25;}));
-let colours=['#f04444','#328cff'], cars=[], keys=Object.create(null), running=false, paused=false, raf=0, last=0, track;
+let colours=['#f04444','#328cff'], playerOneColorChosen=false, cars=[], keys=Object.create(null), running=false, paused=false, raf=0, last=0, track;
 let endless=false, cityMode=false, cityReturn=false, cityReturnMap="city", cityReturnPlayer=null, cityMap="city", cityPlayer={x:1200,y:900,angle:0,speed:0}, levelGame=false, championship=false, championshipRound=0, championshipPoints=0, currentLevel=1, currentBiome=null, levelHazards=[], lane=1, obstacles=[], coins=[], endlessTime=0, spawnTimer=0, coinTimer=0, endlessDistance=0, endlessSpeed=2.8, coinCount=0, selectedCar=0, cameraX=450, cameraY=300; let celebrationTimer=null,celebrationStep=0,shakeUntil=0,countdownToken=0,backgroundMusicTimer=null,backgroundMusicNote=0;
 let underglow=(()=>{try{return localStorage.getItem("turbo_underglow")||"#36caff"}catch(e){return "#36caff"}})();
 let customColors=(()=>{try{return JSON.parse(localStorage.getItem("trm_custom_colors")||'["#f04444","#328cff","#f2d33e","#38c878"]')}catch(e){return ["#f04444","#328cff","#f2d33e","#38c878"]}})();
@@ -358,7 +358,7 @@ function setup(){
  const humans=+$('players').value,bots=+$('bots').value;cars=[];
  for(let i=0;i<humans+bots;i++){
   const isBoss=levelGame&&currentLevel%10===0&&i===humans+bots-1;
-  cars.push({x:a.x-Math.cos(ang)*Math.floor(i/2)*35-nx*(i%2)*26,y:a.y-Math.sin(ang)*Math.floor(i/2)*35-ny*(i%2)*26,angle:ang,speed:0,color:isBoss?'#ff3157':i<humans?colours[i]:['#f2d33e','#38c878'][i-humans],human:i<humans,player:i,lap:0,checkpoint:0,done:false,nitro:100,nitroActive:false,nitroTime:0,boss:isBoss});
+  cars.push({x:a.x-Math.cos(ang)*Math.floor(i/2)*35-nx*(i%2)*26,y:a.y-Math.sin(ang)*Math.floor(i/2)*35-ny*(i%2)*26,angle:ang,speed:0,color:isBoss?'#ff3157':i===0?(playerOneColorChosen?colours[0]:(customColors[selectedCar]||colours[0])):i<humans?colours[i]:['#f2d33e','#38c878'][i-humans],human:i<humans,player:i,lap:0,checkpoint:0,done:false,nitro:100,nitroActive:false,nitroTime:0,boss:isBoss});
  }
 }
 function CAMERA_SCALE(){const z=$('cameraZoom')?.value||'normal';return z==='close'?.9:z==='wide'?.66:.78}
@@ -568,7 +568,7 @@ document.querySelectorAll('[data-glow]').forEach(b=>{b.classList.toggle('active'
 document.querySelectorAll('[data-city-map]').forEach(b=>b.addEventListener('click',()=>{cityMap=b.dataset.cityMap;cityPlayer={x:1200,y:900,angle:0,speed:0};if(cityMap==='airport'){cityHubs[0].x=600;cityHubs[0].y=900;cityHubs[1].x=1800;cityHubs[1].y=900;cityHubs[2].x=1100;cityHubs[2].y=900;}else if(cityMap==='mountain'){[[520,1280],[1090,665],[1750,260]].forEach((p,i)=>{cityHubs[i].x=p[0];cityHubs[i].y=p[1];});}else{[[600,300],[1800,700],[1000,1500]].forEach((p,i)=>{cityHubs[i].x=p[0];cityHubs[i].y=p[1];});}cityHubs[0].name=cityMap==='airport'?'RUNWAY SPRINT':cityMap==='mountain'?'SUMMIT SPRINT':'DOWNTOWN SPRINT';cityHubs[1].name=cityMap==='airport'?'HANGAR GRAND PRIX':cityMap==='mountain'?'CLIFFSIDE GRAND PRIX':'RIVERSIDE GRAND PRIX';cityHubs[2].name=cityMap==='airport'?'TAXIWAY RUN':cityMap==='mountain'?'VALLEY RUN':'INDUSTRIAL RUN';drawCity();}));
 ['col1','col2'].forEach((id,i)=>{
  $(id).querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
-  colours[i]=b.dataset.c;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));
+  colours[i]=b.dataset.c;if(i===0)playerOneColorChosen=true;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));
  }));
 });
 window.addEventListener('keydown',e=>{
