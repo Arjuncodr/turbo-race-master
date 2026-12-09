@@ -16,8 +16,8 @@ If you use a different repository name, the URL will use that name.
 
 ## Controls
 
-- Player 1: W accelerate, S brake, A/D steer.
-- Player 2: Up arrow accelerate, Down arrow brake, Left/Right arrows steer.
+- Player 1: Up arrow accelerate, Down arrow brake, Left/Right arrows steer. Space activates nitro.
+- Player 2: W accelerate, S brake, A/D steer. Enter activates nitro.
 
 Choose 1 or 2 players, 0–2 bots, one of three tracks, 3/5/8 laps, and car colours from the start menu.
 
