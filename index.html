@@ -350,13 +350,13 @@ function renderLevels(){const unlocked=unlockedLevel(),completed=completedLevels
 function startLevel(levelNumber){countdownToken++;stopCelebrationMusic();$('levelCompleteOverlay').hidden=true;raceMode='race';bossRush=false;championship=false;cityMode=false;const level=levelDefs.find(x=>x.id===levelNumber);if(!level||levelNumber>unlockedLevel())return;currentLevel=levelNumber;currentBiome=biomeDefs[level.biome];levelGame=true;$('mode').value='levels';$('players').value='1';$('bots').value=String(level.bots);$('track').value=String(level.track);$('laps').value=String(level.laps);$('levelsScreen').hidden=true;start()}
 function completeLevel(){const done=completedLevels();if(!done.includes(currentLevel)){done.push(currentLevel);done.sort((a,b)=>a-b);localStorage.setItem('trm_levels_completed',JSON.stringify(done));recordMission('level',1);if(currentLevel%10===0)addStat('trm_bosses_defeated')}localStorage.setItem('trm_levels_unlocked',String(Math.max(unlockedLevel(),Math.min(levelDefs.length,currentLevel+1))))}
 const garage=[
-{name:'Starter',cost:0,color:'#f04444',speed:1,braking:.70,boost:1},
-{name:'Blue Bolt',cost:150,color:'#328cff',speed:1.04,braking:.75,boost:1.25},
-{name:'Gold Rush',cost:350,color:'#f2d33e',speed:1.08,braking:.80,boost:1.5},
-{name:'Emerald GT',cost:600,color:'#38c878',speed:1.16,braking:.85,boost:1.15},
-{name:'Vortex X',cost:900,color:'#8c7bff',speed:1.21,braking:.88,boost:1.42},
-{name:'Thunder GT',cost:1300,color:'#e5e9ef',speed:1.27,braking:.91,boost:1.32},
-{name:'Apex Hypercar',cost:1900,color:'#ff713b',speed:1.34,braking:.94,boost:1.55}
+{name:'Starter',cost:0,color:'#f04444',speed:1,braking:.70,boost:1,nitroDuration:2.4},
+{name:'Blue Bolt',cost:150,color:'#328cff',speed:1.04,braking:.75,boost:1.25,nitroDuration:2.8},
+{name:'Gold Rush',cost:350,color:'#f2d33e',speed:1.08,braking:.80,boost:1.5,nitroDuration:3.2},
+{name:'Emerald GT',cost:600,color:'#38c878',speed:1.16,braking:.85,boost:1.15,nitroDuration:2.6},
+{name:'Vortex X',cost:900,color:'#8c7bff',speed:1.21,braking:.88,boost:1.42,nitroDuration:3.1},
+{name:'Thunder GT',cost:1300,color:'#e5e9ef',speed:1.27,braking:.91,boost:1.32,nitroDuration:2.9},
+{name:'Apex Hypercar',cost:1900,color:'#ff713b',speed:1.34,braking:.94,boost:1.55,nitroDuration:3.4}
 ];
 function wallet(){try{return +(localStorage.getItem('trm_coins')||0)}catch(e){return 0}}
 function unlocked(){try{return JSON.parse(localStorage.getItem('trm_cars')||'[0]')}catch(e){return [0]}}
@@ -367,7 +367,7 @@ function renderGarage(){
  updateGarageDetails();
 }
 function updateGarageDetails(){
- const car=garage[selectedCar],stats=$('garageStats');if(!stats)return;const level=engineLevels[selectedCar]||0,eff=car.speed*engineFactor(),lines=[['Top speed',Math.round(190*eff)+' km/h',Math.min(100,eff/1.45*100)],['Braking',Math.round(car.braking*100)+'%',car.braking*100],['Nitro power',Math.round(car.boost*100)+'%',Math.min(100,car.boost/1.7*100)],['Engine level',''+level+' / 3',level/3*100]];
+ const car=garage[selectedCar],stats=$('garageStats');if(!stats)return;const level=engineLevels[selectedCar]||0,eff=car.speed*engineFactor(),lines=[['Top speed',Math.round(190*eff)+' km/h',Math.min(100,eff/1.45*100)],['Braking',Math.round(car.braking*100)+'%',car.braking*100],['Nitro power',Math.round(car.boost*100)+'%',Math.min(100,car.boost/1.7*100)],['Nitro duration',(car.nitroDuration||2.4).toFixed(1)+' sec',Math.min(100,(car.nitroDuration||2.4)/3.5*100)],['Engine level',''+level+' / 3',level/3*100]];
  stats.innerHTML='';lines.forEach(([label,value,percent])=>{const row=document.createElement('div');row.className='stat-row';row.innerHTML='<label><span>'+label+'</span><b>'+value+'</b></label><div class="stat-bar"><i style="width:'+percent+'%"></i></div>';stats.appendChild(row)});
  $('garageCarName').textContent=car.name;$('garagePreview').style.color=customColors[selectedCar]||car.color;$('garagePreview').textContent='🏎️';$('garageCarDesc').textContent=car.cost===0?'Your first ride. Ready to race.':car.name+' · '+Math.round(190*eff)+' km/h top speed';
  const levelCosts=[250,450,700],cost=levelCosts[level];$('engineUpgradeInfo').textContent=level>=3?'Maximum engine tune installed.':`Level ${level} installed · Next upgrade: ${cost} coins · +5.5% speed`;
@@ -654,7 +654,7 @@ function update(dt){
  cars.forEach(c=>{
   if(c.done)return;
   if(c.human){
-   if(c.nitroActive){c.nitro=Math.max(0,c.nitro-25*dt/1000);c.nitroTime+=dt/1000;const boostDuration=selectedCar===2?3.2:2.4;if(c.nitro<=0||c.nitroTime>=boostDuration)c.nitroActive=false;}
+   if(c.nitroActive){c.nitro=Math.max(0,c.nitro-25*dt/1000);c.nitroTime+=dt/1000;const boostDuration=garage[selectedCar].nitroDuration||2.4;if(c.nitro<=0||c.nitroTime>=boostDuration)c.nitroActive=false;}
    else c.nitro=Math.min(100,c.nitro+8*dt/1000);
   }
   const z=control(c),steer=(z.right?1:0)-(z.left?1:0);
@@ -720,7 +720,7 @@ function finishChampionship(){stopBackgroundMusic();championship=false;$('levelC
 function start(){
  cityMode=false;if(!levelGame)currentBiome=null;
  countdownToken++;stopCelebrationMusic();stopBackgroundMusic();$('levelCompleteOverlay').hidden=true;playStartSound();
- endless=$('mode').value==='endless';replayFrames=[];replayCaptureClock=0;replayActive=false;clearParticles();$('replayBtn').hidden=true;survivalSpawnClock=0;policeElapsed=0;survivalElapsed=0;survivalLives=3;driftScore=0;driftChain=0;if(bossRush)$('track').value=String((bossRushRound+1)%4);if(championship){$('track').value=String((championshipRound+1)%4);}if(endless){lane=1;obstacles=[];coins=[];endlessTime=0;spawnTimer=0;coinTimer=0;endlessDistance=0;missionDistanceCarry=0;endlessSpeed=2.8;coinCount=0;}else{setup();cameraX=450;cameraY=300;updateCamera(1000);}$('menu').hidden=true;$('race').style.display='flex';
+ endless=$('mode').value==='endless';replayFrames=[];replayCaptureClock=0;replayActive=false;clearParticles();$('replayBtn').hidden=true;survivalSpawnClock=0;policeElapsed=0;survivalElapsed=0;survivalLives=3;driftScore=0;driftChain=0;if(bossRush)$('track').value=String(bossRushRound%4);if(championship){$('track').value=String((championshipRound+1)%4);}if(endless){lane=1;obstacles=[];coins=[];endlessTime=0;spawnTimer=0;coinTimer=0;endlessDistance=0;missionDistanceCarry=0;endlessSpeed=2.8;coinCount=0;}else{setup();cameraX=450;cameraY=300;updateCamera(1000);}$('menu').hidden=true;$('race').style.display='flex';
  $('help').textContent=endless?'Dodge brown barrels and red spikes! A/D or arrow keys to switch lanes. Survive as long as possible.':raceMode==='police'?'Escape the two pursuit cars! Complete your laps without getting boxed in. P1: Arrow keys + Space for nitro.':raceMode==='drag'?'Hold accelerate and launch down the straight. First across the line wins! Space activates nitro.':raceMode==='drift'?'Steer into corners at speed to build your drift score. Reach 850 points to win.':raceMode==='bossrush'?'Defeat three boss racers on three different circuits. Space activates nitro.':raceMode==='survival'?'Stay on the track, avoid spikes and barrels, and survive for 60 seconds. You have three lives.':raceMode==='split'?'Split-screen two-player race. P1: Arrow keys + Space. P2: WASD + Enter.':levelGame?(currentLevel%10===0?'👑 BOSS FIGHT · LEVEL '+currentLevel+' · Defeat the faster boss racer! ':'LEVEL '+currentLevel+' · '+currentBiome.name+' biome · Avoid spikes and rolling barrels! ')+'Complete '+$('laps').value+' lap'+(+$('laps').value===1?'':'s')+'. P1: Arrow keys + Space for nitro.':'P1: Arrow keys + Space for nitro · P2: WASD + Enter for nitro · Complete the required laps to win.';
  $('p2info').hidden=+$('players').value!==2;running=true;paused=false;
  $('status').textContent=endless?'Survive!':raceMode==='police'?'🚨 POLICE PURSUIT':raceMode==='drag'?'🚦 DRAG RACE':raceMode==='drift'?'💨 DRIFT CHALLENGE':raceMode==='bossrush'?'👑 BOSS RUSH · ROUND '+(bossRushRound+1):raceMode==='survival'?'❤️ SURVIVAL · 3 LIVES':raceMode==='split'?'🆚 SPLIT-SCREEN RACE':levelGame?(currentLevel%10===0?'👑 BOSS FIGHT · LEVEL '+currentLevel:'LEVEL '+currentLevel+' · '+currentBiome.name):'Racing';$('pause').textContent='⏸ Pause';
