@@ -231,6 +231,7 @@ const tracks = [
  ];
 // Increase the footprint of each circuit by 25%, centred on the world.
 // Expand every circuit to create longer straights, wider corners and more room to race.
+const dragTrack=[{x:70,y:280},{x:1360,y:280},{x:1400,y:300},{x:1360,y:320},{x:70,y:320},{x:30,y:300}];
 tracks.forEach(points=>points.forEach(p=>{p.x=450+(p.x-450)*1.55;p.y=300+(p.y-300)*1.55;}));
 let colours=['#f04444','#328cff'], playerOneColorChosen=false, cars=[], keys=Object.create(null), running=false, paused=false, raf=0, last=0, track;
 let endless=false, cityMode=false, cityReturn=false, cityReturnMap="city", cityReturnPlayer=null, cityMap="city", cityPlayer={x:1200,y:900,angle:0,speed:0}, levelGame=false, championship=false, championshipRound=0, championshipPoints=0, currentLevel=1, currentBiome=null, levelHazards=[], lane=1, obstacles=[], coins=[], endlessTime=0, spawnTimer=0, coinTimer=0, endlessDistance=0, endlessSpeed=2.8, coinCount=0, selectedCar=0, cameraX=450, cameraY=300; let celebrationTimer=null,celebrationStep=0,shakeUntil=0,countdownToken=0,backgroundMusicTimer=null,backgroundMusicNote=0;
@@ -391,12 +392,21 @@ function nearest(c){
  return {d:best,idx,t:tbest};
 }
 function setup(){
- track=tracks[+$('track').value];levelHazards=[];if(levelGame){for(let i=1;i<track.length;i+=2)levelHazards.push({type:levelHazards.length%2?'barrel':'spikes',segment:i,t:.5});}
- const a=track[0],ang=tangent(0),nx=-Math.sin(ang),ny=Math.cos(ang);
- const humans=+$('players').value,bots=+$('bots').value;cars=[];
+ track=raceMode==='drag'?dragTrack:tracks[+$('track').value];levelHazards=[];
+ const humans=+$('players').value;let bots=+$('bots').value;
+ if(raceMode==='police')bots=Math.max(2,bots);
+ if(raceMode==='bossrush')bots=3;
+ if(raceMode==='split')bots=0;
+ if(raceMode==='drift'||raceMode==='survival')bots=0;
+ if(levelGame){for(let i=1;i<track.length;i+=2)levelHazards.push({type:levelHazards.length%2?'barrel':'spikes',segment:i,t:.5});}
+ if(raceMode==='survival'){levelHazards=[{type:'barrel',segment:2,t:.42},{type:'spikes',segment:5,t:.62}];}
+ const a=track[0],ang=raceMode==='drag'?0:tangent(0),nx=-Math.sin(ang),ny=Math.cos(ang);cars=[];
  for(let i=0;i<humans+bots;i++){
-  const isBoss=levelGame&&currentLevel%10===0&&i===humans+bots-1;
-  cars.push({x:a.x-Math.cos(ang)*Math.floor(i/2)*35-nx*(i%2)*26,y:a.y-Math.sin(ang)*Math.floor(i/2)*35-ny*(i%2)*26,angle:ang,speed:0,color:isBoss?'#ff3157':i===0?(playerOneColorChosen?colours[0]:(customColors[selectedCar]||colours[0])):i<humans?colours[i]:['#f2d33e','#38c878','#8c7bff'][i-humans],human:i<humans,player:i,lap:0,checkpoint:0,done:false,nitro:100,nitroActive:false,nitroTime:0,boss:isBoss,police:raceMode==='police'&&i>=humans,engineFactor:i===0&&i<humans?engineFactor():1,style:i===0&&i<humans?{...currentStyle()}:null,damage:0,damageCooldown:0,smokeClock:0,sparkClock:0,driftScore:0});
+  const isBoss=(levelGame&&currentLevel%10===0&&i===humans+bots-1)||(bossRush&&i>=humans);
+  const isPolice=raceMode==='police'&&i>=humans;
+  const startX=raceMode==='drag'?a.x:a.x-Math.cos(ang)*Math.floor(i/2)*35-nx*(i%2)*26;
+  const startY=raceMode==='drag'?a.y+(i%2)*22-10:a.y-Math.sin(ang)*Math.floor(i/2)*35-ny*(i%2)*26;
+  cars.push({x:startX,y:startY,angle:ang,speed:0,color:isBoss?'#ff3157':isPolice?'#f0f3f7':i===0?(playerOneColorChosen?colours[0]:(customColors[selectedCar]||colours[0])):i<humans?colours[i]:['#f2d33e','#38c878','#8c7bff'][i-humans],human:i<humans,player:i,lap:0,checkpoint:0,done:false,nitro:100,nitroActive:false,nitroTime:0,boss:isBoss,police:isPolice,engineFactor:i===0&&i<humans?engineFactor():1,style:i===0&&i<humans?{...currentStyle()}:null,damage:0,damageCooldown:0,smokeClock:0,sparkClock:0,driftScore:0});
  }
 }
 function CAMERA_SCALE(){const z=$('cameraZoom')?.value||'normal';return z==='close'?.9:z==='wide'?.66:.78}
@@ -460,7 +470,7 @@ function drawEndless(){
  const px=270+lane*120+60,py=505;ctx.fillStyle='#171b20';ctx.fillRect(px-21,py-29,10,17);ctx.fillRect(px+11,py-29,10,17);ctx.fillRect(px-21,py+12,10,17);ctx.fillRect(px+11,py+12,10,17);ctx.fillStyle=customColors[selectedCar]||garage[selectedCar].color;ctx.beginPath();ctx.moveTo(px,py-40);ctx.lineTo(px+18,py-20);ctx.lineTo(px+17,py+24);ctx.lineTo(px,py+34);ctx.lineTo(px-17,py+24);ctx.lineTo(px-18,py-20);ctx.closePath();ctx.fill();ctx.fillStyle='#b9d8e8';ctx.fillRect(px-7,py-9,14,16);
  ctx.fillStyle='#fff';ctx.font='bold 20px system-ui';ctx.fillText('DISTANCE  '+Math.floor(endlessDistance)+' m',24,38);ctx.fillText('BEST  '+getBest()+' m',24,68);ctx.fillText('🪙 COINS  '+coinCount+' (TOTAL '+wallet()+')',24,98);if($('showSpeedometer').checked)ctx.fillText('SPEED  '+Math.round(endlessSpeed*10*garage[selectedCar].speed)+' km/h',24,124);
 }
-function drawLevelHazards(){if(!levelGame)return;ctx.save();applyCamera();levelHazards.forEach(h=>{const a=track[h.segment],b=track[(h.segment+1)%track.length],x=a.x+(b.x-a.x)*h.t,y=a.y+(b.y-a.y)*h.t,ang=Math.atan2(b.y-a.y,b.x-a.x);ctx.save();ctx.translate(x,y);ctx.rotate(ang);if(h.type==='barrel'){ctx.fillStyle='#8a4b22';ctx.beginPath();ctx.ellipse(0,0,22,15,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e0a064';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-10,-12);ctx.lineTo(-10,12);ctx.moveTo(10,-12);ctx.lineTo(10,12);ctx.stroke();}else{ctx.fillStyle='#d62839';ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(-21,18);ctx.lineTo(21,18);ctx.closePath();ctx.fill();ctx.fillStyle='#ff8790';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(-7,9);ctx.lineTo(7,9);ctx.closePath();ctx.fill();}ctx.restore();});ctx.restore();}
+function drawLevelHazards(){if(!levelGame&&raceMode!=='survival')return;ctx.save();applyCamera();levelHazards.forEach(h=>{const a=track[h.segment],b=track[(h.segment+1)%track.length],x=a.x+(b.x-a.x)*h.t,y=a.y+(b.y-a.y)*h.t,ang=Math.atan2(b.y-a.y,b.x-a.x);ctx.save();ctx.translate(x,y);ctx.rotate(ang);if(h.type==='barrel'){ctx.fillStyle='#8a4b22';ctx.beginPath();ctx.ellipse(0,0,22,15,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e0a064';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-10,-12);ctx.lineTo(-10,12);ctx.moveTo(10,-12);ctx.lineTo(10,12);ctx.stroke();}else{ctx.fillStyle='#d62839';ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(-21,18);ctx.lineTo(21,18);ctx.closePath();ctx.fill();ctx.fillStyle='#ff8790';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(-7,9);ctx.lineTo(7,9);ctx.closePath();ctx.fill();}ctx.restore();});ctx.restore();}
 
 let threeDEnabled=true,threeRenderer=null,threeScene=null,threeCamera=null,threeTrackRoot=null,threeCarMeshes=[],threeBuiltTrack=null,threeBuiltBiome=null,threeBuiltCars=null,threeResizeObserver=null;
 function setThreeD(on){
@@ -579,6 +589,8 @@ function control(c){
   const p=c.player===0?['arrowup','arrowdown','arrowleft','arrowright']:['w','s','a','d'];
   return {gas:!!keys[p[0]],brake:!!keys[p[1]],left:!!keys[p[2]],right:!!keys[p[3]]};
  }
+ if(raceMode==='drag')return {gas:true,brake:false,left:false,right:false};
+ if(c.police){const target=cars.find(x=>x.human);if(target){const want=Math.atan2(target.y-c.y,target.x-c.x),diff=Math.atan2(Math.sin(want-c.angle),Math.cos(want-c.angle));return {gas:true,brake:false,left:diff<-.055,right:diff>.055};}}
  const q=nearest(c),target=track[(q.idx+1)%track.length];
  const want=Math.atan2(target.y-c.y,target.x-c.x),diff=Math.atan2(Math.sin(want-c.angle),Math.cos(want-c.angle)),d=$('difficulty')?.value||'normal',threshold=d==='easy'?.14:.08;
  return {gas:true,brake:false,left:diff<-threshold,right:diff>threshold};
@@ -657,7 +669,7 @@ function finishChampionship(){stopBackgroundMusic();championship=false;$('levelC
 function start(){
  cityMode=false;if(!levelGame)currentBiome=null;
  countdownToken++;stopCelebrationMusic();stopBackgroundMusic();$('levelCompleteOverlay').hidden=true;playStartSound();
- endless=$('mode').value==='endless';if(championship){$('track').value=String((championshipRound+1)%4);}if(endless){lane=1;obstacles=[];coins=[];endlessTime=0;spawnTimer=0;coinTimer=0;endlessDistance=0;missionDistanceCarry=0;endlessSpeed=2.8;coinCount=0;}else{setup();cameraX=450;cameraY=300;updateCamera(1000);}$('menu').hidden=true;$('race').style.display='flex';
+ endless=$('mode').value==='endless';replayFrames=[];replayCaptureClock=0;replayActive=false;particles=[];$('replayBtn').hidden=true;policeElapsed=0;survivalElapsed=0;survivalLives=3;driftScore=0;driftChain=0;if(bossRush)$('track').value=String((bossRushRound+1)%4);if(championship){$('track').value=String((championshipRound+1)%4);}if(endless){lane=1;obstacles=[];coins=[];endlessTime=0;spawnTimer=0;coinTimer=0;endlessDistance=0;missionDistanceCarry=0;endlessSpeed=2.8;coinCount=0;}else{setup();cameraX=450;cameraY=300;updateCamera(1000);}$('menu').hidden=true;$('race').style.display='flex';
  $('help').textContent=endless?'Dodge brown barrels and red spikes! A/D or arrow keys to switch lanes. Survive as long as possible.':levelGame?(currentLevel%10===0?'👑 BOSS FIGHT · LEVEL '+currentLevel+' · Defeat the faster boss racer! ':'LEVEL '+currentLevel+' · '+currentBiome.name+' biome · Avoid spikes and rolling barrels! ')+'Complete '+$('laps').value+' lap'+(+$('laps').value===1?'':'s')+'. P1: Arrow keys + Space for nitro.':'P1: Arrow keys + Space for nitro · P2: WASD + Enter for nitro · Complete the required laps to win.';
  $('p2info').hidden=+$('players').value!==2;running=true;paused=false;
  $('status').textContent=endless?'Survive!':levelGame?(currentLevel%10===0?'👑 BOSS FIGHT · LEVEL '+currentLevel:'LEVEL '+currentLevel+' · '+currentBiome.name):'Racing';$('pause').textContent='⏸ Pause';
@@ -668,11 +680,12 @@ function start(){
  setTimeout(tick,650);
 }
 function openGameSetup(game){
- if(game==='play'){enterCity();return;}levelGame=false;championship=game==='championship';if(championship){championshipRound=0;championshipPoints=0;}$('mode').value=game==='endless'?'endless':'race';
+ if(game==='play'){enterCity();return;}levelGame=false;championship=game==='championship';bossRush=game==='bossrush';bossRushRound=0;if(championship){championshipRound=0;championshipPoints=0;}raceMode=game;$('mode').value=game==='endless'?'endless':'race';
  $('menu').hidden=false;
  $('homeScreen').hidden=true;
- const race=game==='race'||game==='championship';
- $('start').textContent=game==='championship'?'🏆 START CHAMPIONSHIP':race?'🏎️ START RACE':'⚡ START ENDLESS DODGE';
+ const race=game!=='endless';if(game==='split')$('players').value='2';else if(game==='police'||game==='drag'||game==='drift'||game==='survival'||game==='bossrush')$('players').value='1';
+ if(game==='police')$('bots').value='2';if(game==='bossrush')$('bots').value='3';if(game==='drift'||game==='survival'||game==='split')$('bots').value='0';
+ $('start').textContent=game==='championship'?'🏆 START CHAMPIONSHIP':game==='police'?'🚓 START POLICE CHASE':game==='drag'?'🚦 START DRAG RACE':game==='drift'?'💨 START DRIFT CHALLENGE':game==='bossrush'?'👑 START BOSS RUSH':game==='survival'?'❤️ START SURVIVAL':game==='split'?'🆚 START SPLIT-SCREEN':race?'🏎️ START RACE':'⚡ START ENDLESS DODGE';
  $('players').parentElement.hidden=!race;
  $('bots').parentElement.hidden=!race;
  $('track').parentElement.hidden=!race;
@@ -687,7 +700,7 @@ function openGameSetup(game){
  $('menu').querySelectorAll('.grid')[1].style.display=race?'':'none';
  $('menu').querySelector('.panel[style*="margin-top:10px"]').style.display=race?'':'none';
  $('menu').querySelector('.hero').hidden=true;
- $('menu').querySelector('.sub').textContent=game==='championship'?'THREE RACES · ONE CHAMPION':race?'SET UP YOUR RACE':'GET READY TO DODGE THE HAZARDS';
+ $('menu').querySelector('.sub').textContent=game==='championship'?'THREE RACES · ONE CHAMPION':game==='police'?'ESCAPE THE PURSUIT CARS':game==='drag'?'ONE STRAIGHT · ONE WINNER':game==='drift'?'SLIDE TO BUILD YOUR SCORE':game==='bossrush'?'THREE BOSSES · THREE ROUNDS':game==='survival'?'LAST AS LONG AS YOU CAN':game==='split'?'TWO PLAYERS · ONE CIRCUIT':race?'SET UP YOUR RACE':'GET READY TO DODGE THE HAZARDS';
 }
 document.querySelectorAll('[data-game]').forEach(card=>card.addEventListener('click',()=>{if(card.dataset.game==='levels')showMenuScreen('levelsScreen',renderLevels);else openGameSetup(card.dataset.game)}));
 $('gameSetupBack').addEventListener('click',()=>showMenuScreen('homeScreen'));
