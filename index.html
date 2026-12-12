@@ -491,6 +491,11 @@ function makeThreeCar(color,boss){
   const rearWing=new T.Mesh(new T.BoxGeometry(22,1.4,3.5),dark);rearWing.position.set(0,8,-14);g.add(rearWing);
   for(const x of [-6,6]){const head=new T.Mesh(new T.BoxGeometry(2.8,.8,1),lamp);head.position.set(x,6.4,17.2);g.add(head);}
   for(const x of [-10,10])for(const z of [-9,10]){const w=new T.Mesh(new T.CylinderGeometry(3.7,3.7,3.2,16),rubber);w.rotation.z=Math.PI/2;w.position.set(x,3,z);w.castShadow=true;g.add(w);const hub=new T.Mesh(new T.CylinderGeometry(1.45,1.45,3.35,12),alloy);hub.rotation.z=Math.PI/2;hub.position.set(x,3,z);g.add(hub);}
+  // Blue nitro flames match the 2D boost effect (#33caff / #36caff).
+  const flameOuterMat=new T.MeshBasicMaterial({color:'#36caff',transparent:true,opacity:.72});
+  const flameCoreMat=new T.MeshBasicMaterial({color:'#b9f2ff',transparent:true,opacity:.9});
+  const flameOuter=new T.Mesh(new T.ConeGeometry(4.2,19,8),flameOuterMat);flameOuter.rotation.x=-Math.PI/2;flameOuter.position.set(0,4.8,-20);flameOuter.visible=false;flameOuter.name='nitroFlameOuter';g.add(flameOuter);
+  const flameCore=new T.Mesh(new T.ConeGeometry(2.2,14,7),flameCoreMat);flameCore.rotation.x=-Math.PI/2;flameCore.position.set(0,4.8,-18);flameCore.visible=false;flameCore.name='nitroFlameCore';g.add(flameCore);
   const glow=new T.PointLight(color,2.2,48);glow.position.set(0,3,0);g.add(glow);
   if(boss){const ring=new T.Mesh(new T.TorusGeometry(15,.7,6,32),new T.MeshBasicMaterial({color:'#ff3157'}));ring.rotation.x=Math.PI/2;ring.position.y=1;g.add(ring);}
   return g;
@@ -500,7 +505,7 @@ function renderThreeRace(){
  if(threeBuiltTrack!==track||threeBuiltBiome!==(currentBiome?.kind||null))buildThreeTrack();
  const T=window.THREE;
  if(threeBuiltCars!==cars){threeCarMeshes.forEach(m=>threeScene.remove(m));threeCarMeshes=[];threeBuiltCars=cars;}
- cars.forEach((c,i)=>{if(!threeCarMeshes[i]){const m=makeThreeCar(c.color,c.boss);threeScene.add(m);threeCarMeshes[i]=m;}const m=threeCarMeshes[i];m.visible=true;m.position.set(c.x,1.5,c.y);m.rotation.y=Math.PI/2-c.angle;const light=m.children.find(o=>o.isPointLight);if(light)light.intensity=c.nitroActive?5:2.2;});
+ cars.forEach((c,i)=>{if(!threeCarMeshes[i]){const m=makeThreeCar(c.color,c.boss);threeScene.add(m);threeCarMeshes[i]=m;}const m=threeCarMeshes[i];m.visible=true;m.position.set(c.x,1.5,c.y);m.rotation.y=Math.PI/2-c.angle;const light=m.children.find(o=>o.isPointLight);if(light){light.intensity=c.nitroActive?5:2.2;light.color.set(c.nitroActive?'#36caff':c.color);}const flameOuter=m.children.find(o=>o.name==='nitroFlameOuter'),flameCore=m.children.find(o=>o.name==='nitroFlameCore');if(flameOuter)flameOuter.visible=!!c.nitroActive;if(flameCore)flameCore.visible=!!c.nitroActive;});
  for(let i=cars.length;i<threeCarMeshes.length;i++)threeCarMeshes[i].visible=false;
  const focus=cars.find(c=>c.human)||cars[0],a=focus.angle,back=125+Math.min(30,Math.abs(focus.speed)*5),target=new T.Vector3(focus.x+Math.cos(a)*22,8,focus.y+Math.sin(a)*22),cam=new T.Vector3(focus.x-Math.cos(a)*back,62,focus.y-Math.sin(a)*back);
  threeCamera.position.lerp(cam,.18);threeCamera.lookAt(target);threeRenderer.render(threeScene,threeCamera);return true;
