@@ -489,6 +489,7 @@ function draw(){
  if(endless){$('view3dBtn').disabled=true;$('view3dBtn').textContent='🎮 3D VIEW: CIRCUIT ONLY';$('screen').hidden=false;$('screen3d').hidden=true;drawEndless();return;}
  $('view3dBtn').disabled=false;$('view3dBtn').textContent=threeDEnabled?'🎮 3D VIEW: ON':'🎮 3D VIEW: OFF';$('screen').hidden=threeDEnabled;$('screen3d').hidden=!threeDEnabled;
  if(threeDEnabled){
+  if(!threeRenderer&&window.THREE)initThreeScene();
   if(renderThreeRace()){
    $('p1info').textContent=`Lap ${Math.min(cars[0].lap+1,+$('laps').value)} / ${$('laps').value}${$('showSpeedometer').checked?' · Speed '+Math.round(Math.abs(cars[0].speed)*190/2.65)+' km/h':''} · Nitro ${Math.floor(cars[0].nitro)}%`;
    if(cars[1])$('p2stats').textContent=`Lap ${Math.min(cars[1].lap+1,+$('laps').value)} / ${$('laps').value}${$('showSpeedometer').checked?' · Speed '+Math.round(Math.abs(cars[1].speed)*190/2.65)+' km/h':''} · Nitro ${Math.floor(cars[1].nitro)}%`;
