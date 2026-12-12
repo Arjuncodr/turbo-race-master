@@ -421,7 +421,7 @@ function drawEndless(){
 }
 function drawLevelHazards(){if(!levelGame)return;ctx.save();applyCamera();levelHazards.forEach(h=>{const a=track[h.segment],b=track[(h.segment+1)%track.length],x=a.x+(b.x-a.x)*h.t,y=a.y+(b.y-a.y)*h.t,ang=Math.atan2(b.y-a.y,b.x-a.x);ctx.save();ctx.translate(x,y);ctx.rotate(ang);if(h.type==='barrel'){ctx.fillStyle='#8a4b22';ctx.beginPath();ctx.ellipse(0,0,22,15,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e0a064';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-10,-12);ctx.lineTo(-10,12);ctx.moveTo(10,-12);ctx.lineTo(10,12);ctx.stroke();}else{ctx.fillStyle='#d62839';ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(-21,18);ctx.lineTo(21,18);ctx.closePath();ctx.fill();ctx.fillStyle='#ff8790';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(-7,9);ctx.lineTo(7,9);ctx.closePath();ctx.fill();}ctx.restore();});ctx.restore();}
 
-let threeDEnabled=false,threeRenderer=null,threeScene=null,threeCamera=null,threeTrackRoot=null,threeCarMeshes=[],threeBuiltTrack=null,threeBuiltBiome=null,threeBuiltCars=null,threeResizeObserver=null;
+let threeDEnabled=true,threeRenderer=null,threeScene=null,threeCamera=null,threeTrackRoot=null,threeCarMeshes=[],threeBuiltTrack=null,threeBuiltBiome=null,threeBuiltCars=null,threeResizeObserver=null;
 function setThreeD(on){
  threeDEnabled=!!on;$('view3dBtn').classList.toggle('active',threeDEnabled);$('view3dBtn').textContent=threeDEnabled?'🎮 3D VIEW: ON':'🎮 3D VIEW: OFF';
  const supported=!!window.THREE;
@@ -480,13 +480,22 @@ function renderThreeRace(){
  const focus=cars.find(c=>c.human)||cars[0],a=focus.angle,back=125+Math.min(30,Math.abs(focus.speed)*5),target=new T.Vector3(focus.x+Math.cos(a)*22,8,focus.y+Math.sin(a)*22),cam=new T.Vector3(focus.x-Math.cos(a)*back,62,focus.y-Math.sin(a)*back);
  threeCamera.position.lerp(cam,.18);threeCamera.lookAt(target);threeRenderer.render(threeScene,threeCamera);return true;
 }
+$('view3dBtn').classList.add('active');$('view3dBtn').textContent='🎮 3D VIEW: ON';
 $('view3dBtn').addEventListener('click',()=>setThreeD(!threeDEnabled));
 
 function draw(){
- if(cityMode){$('view3dBtn').disabled=true;$('screen').hidden=false;$('screen3d').hidden=true;drawCity();return;}
+ if(cityMode){$('view3dBtn').disabled=true;$('view3dBtn').textContent='🎮 3D VIEW: CIRCUIT ONLY';$('screen').hidden=false;$('screen3d').hidden=true;drawCity();return;}
  syncNitroButtons();
- if(endless){$('view3dBtn').disabled=true;$('screen').hidden=false;$('screen3d').hidden=true;drawEndless();return;}
- $('view3dBtn').disabled=false;$('screen').hidden=threeDEnabled;$('screen3d').hidden=!threeDEnabled;
+ if(endless){$('view3dBtn').disabled=true;$('view3dBtn').textContent='🎮 3D VIEW: CIRCUIT ONLY';$('screen').hidden=false;$('screen3d').hidden=true;drawEndless();return;}
+ $('view3dBtn').disabled=false;$('view3dBtn').textContent=threeDEnabled?'🎮 3D VIEW: ON':'🎮 3D VIEW: OFF';$('screen').hidden=threeDEnabled;$('screen3d').hidden=!threeDEnabled;
+ if(threeDEnabled){
+  if(renderThreeRace()){
+   $('p1info').textContent=`Lap ${Math.min(cars[0].lap+1,+$('laps').value)} / ${$('laps').value}${$('showSpeedometer').checked?' · Speed '+Math.round(Math.abs(cars[0].speed)*190/2.65)+' km/h':''} · Nitro ${Math.floor(cars[0].nitro)}%`;
+   if(cars[1])$('p2stats').textContent=`Lap ${Math.min(cars[1].lap+1,+$('laps').value)} / ${$('laps').value}${$('showSpeedometer').checked?' · Speed '+Math.round(Math.abs(cars[1].speed)*190/2.65)+' km/h':''} · Nitro ${Math.floor(cars[1].nitro)}%`;
+   return;
+  }
+  setThreeD(false);
+ }
  const shake=$('cameraShake')?.checked&&performance.now()<shakeUntil?(Math.random()-.5)*7:0;ctx.save();ctx.translate(shake,shake);drawTrack();drawLevelHazards();cars.forEach(drawCar);if($('racingEffects')?.checked&&running&&!paused){ctx.save();ctx.globalAlpha=.18;ctx.strokeStyle='#ffffff';ctx.lineWidth=2;for(let i=0;i<8;i++){const x=(i*97+performance.now()*.22)%canvas.width;ctx.beginPath();ctx.moveTo(x,canvas.height-18-(i%3)*13);ctx.lineTo(x-24,canvas.height-18-(i%3)*13);ctx.stroke()}ctx.restore()}ctx.restore();
  $('p1info').textContent=`Lap ${Math.min(cars[0].lap+1,+$('laps').value)} / ${$('laps').value}${$('showSpeedometer').checked?' · Speed '+Math.round(Math.abs(cars[0].speed)*190/2.65)+' km/h':''} · Nitro ${Math.floor(cars[0].nitro)}%`;
  if(cars[1])$('p2stats').textContent=`Lap ${Math.min(cars[1].lap+1,+$('laps').value)} / ${$('laps').value}${$('showSpeedometer').checked?' · Speed '+Math.round(Math.abs(cars[1].speed)*190/2.65)+' km/h':''} · Nitro ${Math.floor(cars[1].nitro)}%`;
