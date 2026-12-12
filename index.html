@@ -411,11 +411,14 @@ function setup(){
 }
 function CAMERA_SCALE(){const z=$('cameraZoom')?.value||'normal';return z==='close'?.9:z==='wide'?.66:.78}
 function updateCamera(dt){if(!cars.length)return;const scale=CAMERA_SCALE(),focus=cars.find(c=>c.human)||cars[0],pad=28,halfW=(canvas.width/2-pad)/scale,halfH=(canvas.height/2-pad)/scale,bounds=track.reduce((b,p)=>({minX:Math.min(b.minX,p.x),maxX:Math.max(b.maxX,p.x),minY:Math.min(b.minY,p.y),maxY:Math.max(b.maxY,p.y)}),{minX:Infinity,maxX:-Infinity,minY:Infinity,maxY:-Infinity}),minX=bounds.minX-250+halfW,maxX=bounds.maxX+250-halfW,minY=bounds.minY-250+halfH,maxY=bounds.maxY+250-halfH,targetX=Math.max(minX,Math.min(maxX,focus.x)),targetY=Math.max(minY,Math.min(maxY,focus.y)),blend=1-Math.pow(.001,dt/1000);cameraX+=(targetX-cameraX)*blend;cameraY+=(targetY-cameraY)*blend}
-function applyCamera(){const s=CAMERA_SCALE();ctx.translate(canvas.width/2-cameraX*s,canvas.height/2-cameraY*s);ctx.scale(s,s)}
+function applyCamera(){const s=CAMERA_SCALE(),v=cameraViewport||{x:0,y:0,w:canvas.width,h:canvas.height};ctx.translate(v.x+v.w/2-cameraX*s,v.y+v.h/2-cameraY*s);ctx.scale(s,s)}
 function drawTrack(){
  const city=currentBiome?currentBiome.kind==='city':track===tracks[3];
  const ground=currentBiome?currentBiome.ground:(city?'#101d35':'#347847');
  ctx.fillStyle=ground;ctx.fillRect(0,0,900,600);ctx.save();applyCamera();
+ if(raceMode==='drag'){
+  ctx.fillStyle='#347847';ctx.fillRect(-100,-100,1700,800);ctx.fillStyle='#343a40';ctx.fillRect(30,205,1400,150);ctx.fillStyle='#ececec';ctx.fillRect(30,205,1400,5);ctx.fillRect(30,350,1400,5);ctx.strokeStyle='#f7f4d0';ctx.lineWidth=3;ctx.setLineDash([28,24]);ctx.beginPath();ctx.moveTo(30,280);ctx.lineTo(1430,280);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#f4d65b';ctx.fillRect(70,205,5,150);for(let y=205;y<355;y+=18){ctx.fillStyle=(y/18)%2?'#111':'#fff';ctx.fillRect(dragFinishX,y,18,18);}ctx.restore();return;
+ }
  if(city){
   const sky=ctx.createLinearGradient(0,0,0,600);sky.addColorStop(0,'#101d35');sky.addColorStop(1,'#26364a');ctx.fillStyle=sky;ctx.fillRect(0,0,900,600);
   // Downtown blocks, lit windows and street-side details.
@@ -439,7 +442,10 @@ function drawTrack(){
  }
  const p=track[0];ctx.save();ctx.translate(p.x,p.y);ctx.rotate(tangent(0));
  for(let j=0;j<10;j++){ctx.fillStyle=j%2?'#111':'#fff';ctx.fillRect(-5,-49+j*10,10,10)}
- ctx.restore();ctx.restore();
+ ctx.restore();
+ // Cheering spectators stand beside the start/finish straight.
+ const crowdTime=performance.now()/180;for(let side of [-1,1])for(let i=0;i<15;i++){const t=(i-7)*19,x=p.x+Math.cos(tangent(0))*t-Math.sin(tangent(0))*side*82,y=p.y+Math.sin(tangent(0))*t+Math.cos(tangent(0))*side*82;ctx.fillStyle=['#ffcf53','#e9f1ff','#ff6682','#55d9c2'][i%4];ctx.beginPath();ctx.arc(x,y+Math.sin(crowdTime+i)*2,5.5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f0f2f5';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-3,y-7);ctx.lineTo(x-7,y-14-Math.sin(crowdTime+i)*2);ctx.moveTo(x+3,y-7);ctx.lineTo(x+7,y-14+Math.cos(crowdTime+i)*2);ctx.stroke();}
+ ctx.restore();
 }
 function drawCar(c){
  ctx.save();applyCamera();
@@ -457,8 +463,15 @@ function drawCar(c){
  if(c.style?.body==='aero'||c.style?.body==='wide'){ctx.fillStyle='#111820';ctx.fillRect(-17,20,34,3);ctx.fillRect(-13,26,26,3);}
 
  ctx.fillStyle='#151c24';ctx.fillRect(-15,-21,30,4);ctx.fillRect(-17,21,34,5);
- ctx.fillStyle='#b9d8e8';ctx.beginPath();ctx.ellipse(0,-7,5,8,0,0,Math.PI*2);ctx.fill();if(track===tracks[3]){ctx.fillStyle='#fff3c4';ctx.shadowColor='#fff3c4';ctx.shadowBlur=17;ctx.fillRect(-7,-31,5,5);ctx.fillRect(2,-31,5,5);ctx.shadowBlur=0;}if(c.boss){ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('BOSS',0,-42);}ctx.restore();
+ ctx.fillStyle='#b9d8e8';ctx.beginPath();ctx.ellipse(0,-7,5,8,0,0,Math.PI*2);ctx.fill();if(track===tracks[3]){ctx.fillStyle='#fff3c4';ctx.shadowColor='#fff3c4';ctx.shadowBlur=17;ctx.fillRect(-7,-31,5,5);ctx.fillRect(2,-31,5,5);ctx.shadowBlur=0;}if(c.police){const flash=Math.floor(performance.now()/150)%2;ctx.fillStyle=flash?'#ff243d':'#258bff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=14;ctx.fillRect(-12,-12,8,4);ctx.fillRect(4,-12,8,4);ctx.shadowBlur=0;}
+ if((c.damage||0)>0){ctx.strokeStyle='rgba(20,20,24,'+Math.min(.8,c.damage/90)+')';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(-5,-9);ctx.lineTo(2,-2);ctx.lineTo(-1,9);ctx.stroke();}
+ if(c.boss){ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('BOSS',0,-42);}ctx.restore();
 }
+function spawnParticle(x,y,type='smoke',color='#b6c5ce',life=650){particles.push({x,y,vx:(Math.random()-.5)*(type==='spark'?5:1.2),vy:type==='smoke'?-1.1:(Math.random()-.5)*3,life,maxLife:life,type,color,size:type==='spark'?2+Math.random()*2:4+Math.random()*6,mesh:null});}
+function updateParticles(dt){for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.vx*=.985;if(p.life<=0){if(p.mesh&&threeScene){threeScene.remove(p.mesh);p.mesh.geometry?.dispose();if(p.mesh.material)p.mesh.material.dispose();}particles.splice(i,1);}}}
+function drawParticles(){ctx.save();applyCamera();for(const p of particles){const alpha=Math.max(0,p.life/p.maxLife);ctx.globalAlpha=alpha;if(p.type==='spark'){ctx.strokeStyle=p.color;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*3,p.y-p.vy*3);ctx.stroke();}else{ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size*(1+(1-alpha)*.5),0,Math.PI*2);ctx.fill();}}ctx.restore();ctx.globalAlpha=1;}
+function drawSpeedLines(){if(!$('racingEffects')?.checked)return;for(const car of cars){if(Math.abs(car.speed)<1.8)continue;ctx.save();applyCamera();ctx.translate(car.x,car.y);ctx.rotate(car.angle);ctx.strokeStyle='rgba(210,240,255,.5)';ctx.lineWidth=2;for(let i=0;i<7;i++){const y=-19+i*6,x=-34-(i%3)*7;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-16-Math.abs(car.speed)*5,y);ctx.stroke();}ctx.restore();}}
+function captureReplayFrame(dt){replayCaptureClock+=dt;if(replayCaptureClock>=100){replayCaptureClock=0;replayFrames.push({cars:cars.map(car=>({...car})),cameraX,cameraY});if(replayFrames.length>120)replayFrames.shift();}}
 function drawEndless(){
  ctx.fillStyle='#1d713e';ctx.fillRect(0,0,900,600);
  ctx.fillStyle='#343a40';ctx.fillRect(270,0,360,600);
