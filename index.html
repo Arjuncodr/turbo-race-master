@@ -469,9 +469,19 @@ function drawParticles(){ctx.save();applyCamera();for(const p of particles){cons
 function drawSpeedLines(){if(!$('racingEffects')?.checked)return;for(const car of cars){if(Math.abs(car.speed)<1.8)continue;ctx.save();applyCamera();ctx.translate(car.x,car.y);ctx.rotate(car.angle);ctx.strokeStyle='rgba(210,240,255,.5)';ctx.lineWidth=2;for(let i=0;i<7;i++){const y=-19+i*6,x=-34-(i%3)*7;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-16-Math.abs(car.speed)*5,y);ctx.stroke();}ctx.restore();}}
 function captureReplayFrame(dt){replayCaptureClock+=dt;if(replayCaptureClock>=100){replayCaptureClock=0;replayFrames.push({cars:cars.map(car=>({...car})),cameraX,cameraY});if(replayFrames.length>120)replayFrames.shift();}}
 function drawSplitScreen(){
- const oldX=cameraX,oldY=cameraY;ctx.clearRect(0,0,canvas.width,canvas.height);
- for(let i=0;i<2;i++){const car=cars[i];ctx.save();ctx.beginPath();ctx.rect(i*450,0,450,600);ctx.clip();cameraViewport={x:i*450,y:0,w:450,h:600};cameraX=car.x;cameraY=car.y;drawTrack();drawLevelHazards();cars.forEach(drawCar);drawParticles();drawSpeedLines();ctx.fillStyle='rgba(5,12,22,.78)';ctx.fillRect(i*450+12,12,115,30);ctx.fillStyle='#fff';ctx.font='bold 14px system-ui';ctx.textAlign='left';ctx.fillText('PLAYER '+(i+1),i*450+22,32);ctx.restore();}
- cameraViewport=null;cameraX=oldX;cameraY=oldY;ctx.fillStyle='#111820';ctx.fillRect(448,0,4,600);
+ const oldX=cameraX,oldY=cameraY,W=canvas.width,H=canvas.height,half=W/2;
+ ctx.clearRect(0,0,W,H);
+ for(let i=0;i<2;i++){
+  const car=cars.find(c=>c.human&&c.player===i)||cars[i],x=i*half;
+  ctx.save();ctx.beginPath();ctx.rect(x,0,half,H);ctx.clip();
+  cameraViewport={x,y:0,w:half,h:H};cameraX=car.x;cameraY=car.y;
+  drawTrack();drawLevelHazards();cars.forEach(drawCar);drawParticles();drawSpeedLines();
+  ctx.fillStyle='rgba(5,12,22,.78)';ctx.fillRect(x+12,12,115,30);
+  ctx.fillStyle='#fff';ctx.font='bold 14px system-ui';ctx.textAlign='left';ctx.fillText('PLAYER '+(i+1),x+22,32);
+  ctx.restore();
+ }
+ cameraViewport=null;cameraX=oldX;cameraY=oldY;
+ ctx.fillStyle='#111820';ctx.fillRect(half-2,0,4,H);
 }
 function startReplay(){if(!replayFrames.length)return;if(replayActive){replayActive=false;if(replayFinalCars)replayFinalCars.forEach((saved,i)=>Object.assign(cars[i],saved));cameraX=replayFinalCamera.x;cameraY=replayFinalCamera.y;$('replayBtn').textContent='🎥 RACE REPLAY';draw();return;}running=false;paused=false;cancelAnimationFrame(raf);replayActive=true;replayIndex=0;replayFinalCars=cars.map(car=>({...car}));replayFinalCamera={x:cameraX,y:cameraY};$('replayBtn').textContent='⏹ STOP REPLAY';playReplayFrame();}
 function playReplayFrame(){if(!replayActive)return;const shot=replayFrames[replayIndex++];if(!shot||replayIndex>replayFrames.length){replayActive=false;if(replayFinalCars)replayFinalCars.forEach((saved,i)=>Object.assign(cars[i],saved));cameraX=replayFinalCamera.x;cameraY=replayFinalCamera.y;$('replayBtn').textContent='🎥 RACE REPLAY';draw();return;}shot.cars.forEach((saved,i)=>{if(cars[i])Object.assign(cars[i],saved)});cameraX=shot.cameraX;cameraY=shot.cameraY;draw();setTimeout(()=>requestAnimationFrame(playReplayFrame),90);}
@@ -588,8 +598,8 @@ function renderThreeRace(){
   const bodyPaint=m.children.find(o=>o.material?.name==='carPaint');if(bodyPaint){bodyPaint.material.color.set(c.color);bodyPaint.material.color.multiplyScalar(1-(c.damage||0)/650);}});
  for(let i=cars.length;i<threeCarMeshes.length;i++)threeCarMeshes[i].visible=false;
  if(isTwoPlayerCircuit()){
-  const w=threeRenderer.domElement.width,h=threeRenderer.domElement.height,half=Math.floor(w/2);threeRenderer.setScissorTest(true);
-  for(let i=0;i<2;i++){const focus=cars[i],a=focus.angle,back=125+Math.min(30,Math.abs(focus.speed)*5),target=new T.Vector3(focus.x+Math.cos(a)*22,8,focus.y+Math.sin(a)*22),cam=new T.Vector3(focus.x-Math.cos(a)*back,62,focus.y-Math.sin(a)*back);threeRenderer.setViewport(i*half,0,i===1?w-half:half,h);threeRenderer.setScissor(i*half,0,i===1?w-half:half,h);threeCamera.aspect=(i===1?w-half:half)/h;threeCamera.updateProjectionMatrix();threeCamera.position.copy(cam);threeCamera.lookAt(target);threeRenderer.render(threeScene,threeCamera);}
+  const size=new T.Vector2();threeRenderer.getSize(size);const w=size.x,h=size.y,half=w/2;threeRenderer.setScissorTest(true);
+  for(let i=0;i<2;i++){const focus=cars.find(c=>c.human&&c.player===i)||cars[i],a=focus.angle,back=125+Math.min(30,Math.abs(focus.speed)*5),target=new T.Vector3(focus.x+Math.cos(a)*22,8,focus.y+Math.sin(a)*22),cam=new T.Vector3(focus.x-Math.cos(a)*back,62,focus.y-Math.sin(a)*back),x=i*half,vw=i===1?w-half:half;threeRenderer.setViewport(x,0,vw,h);threeRenderer.setScissor(x,0,vw,h);threeCamera.aspect=vw/h;threeCamera.updateProjectionMatrix();threeCamera.position.copy(cam);threeCamera.lookAt(target);threeRenderer.render(threeScene,threeCamera);}
   threeRenderer.setScissorTest(false);threeRenderer.setViewport(0,0,w,h);threeCamera.aspect=w/h;threeCamera.updateProjectionMatrix();
  }else{
   const focus=cars.find(c=>c.human)||cars[0],a=focus.angle,back=125+Math.min(30,Math.abs(focus.speed)*5),target=new T.Vector3(focus.x+Math.cos(a)*22,8,focus.y+Math.sin(a)*22),cam=new T.Vector3(focus.x-Math.cos(a)*back,62,focus.y-Math.sin(a)*back);
