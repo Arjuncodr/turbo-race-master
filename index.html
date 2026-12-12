@@ -222,7 +222,8 @@ const tracks = [
  [{x:110,y:500},{x:110,y:340},{x:190,y:270},{x:190,y:115},{x:360,y:115},{x:445,y:205},{x:620,y:205},{x:760,y:115},{x:810,y:190},{x:810,y:390},{x:690,y:485},{x:510,y:485},{x:410,y:390},{x:250,y:450}]
  ];
 // Increase the footprint of each circuit by 25%, centred on the world.
-tracks.forEach(points=>points.forEach(p=>{p.x=450+(p.x-450)*1.25;p.y=300+(p.y-300)*1.25;}));
+// Expand every circuit to create longer straights, wider corners and more room to race.
+tracks.forEach(points=>points.forEach(p=>{p.x=450+(p.x-450)*1.55;p.y=300+(p.y-300)*1.55;}));
 let colours=['#f04444','#328cff'], playerOneColorChosen=false, cars=[], keys=Object.create(null), running=false, paused=false, raf=0, last=0, track;
 let endless=false, cityMode=false, cityReturn=false, cityReturnMap="city", cityReturnPlayer=null, cityMap="city", cityPlayer={x:1200,y:900,angle:0,speed:0}, levelGame=false, championship=false, championshipRound=0, championshipPoints=0, currentLevel=1, currentBiome=null, levelHazards=[], lane=1, obstacles=[], coins=[], endlessTime=0, spawnTimer=0, coinTimer=0, endlessDistance=0, endlessSpeed=2.8, coinCount=0, selectedCar=0, cameraX=450, cameraY=300; let celebrationTimer=null,celebrationStep=0,shakeUntil=0,countdownToken=0,backgroundMusicTimer=null,backgroundMusicNote=0;
 let underglow=(()=>{try{return localStorage.getItem("turbo_underglow")||"#36caff"}catch(e){return "#36caff"}})();
@@ -365,7 +366,7 @@ function setup(){
  }
 }
 function CAMERA_SCALE(){const z=$('cameraZoom')?.value||'normal';return z==='close'?.9:z==='wide'?.66:.78}
-function updateCamera(dt){if(!cars.length)return;const scale=CAMERA_SCALE(),focus=cars.find(c=>c.human)||cars[0],pad=28,maxX=(canvas.width/2-pad)/scale,minX=900-maxX,maxY=(canvas.height/2-pad)/scale,minY=600-maxY;const targetX=Math.max(minX,Math.min(maxX,focus.x)),targetY=Math.max(minY,Math.min(maxY,focus.y)),blend=1-Math.pow(.001,dt/1000);cameraX+=(targetX-cameraX)*blend;cameraY+=(targetY-cameraY)*blend}
+function updateCamera(dt){if(!cars.length)return;const scale=CAMERA_SCALE(),focus=cars.find(c=>c.human)||cars[0],pad=28,halfW=(canvas.width/2-pad)/scale,halfH=(canvas.height/2-pad)/scale,bounds=track.reduce((b,p)=>({minX:Math.min(b.minX,p.x),maxX:Math.max(b.maxX,p.x),minY:Math.min(b.minY,p.y),maxY:Math.max(b.maxY,p.y)}),{minX:Infinity,maxX:-Infinity,minY:Infinity,maxY:-Infinity}),minX=bounds.minX-250+halfW,maxX=bounds.maxX+250-halfW,minY=bounds.minY-250+halfH,maxY=bounds.maxY+250-halfH,targetX=Math.max(minX,Math.min(maxX,focus.x)),targetY=Math.max(minY,Math.min(maxY,focus.y)),blend=1-Math.pow(.001,dt/1000);cameraX+=(targetX-cameraX)*blend;cameraY+=(targetY-cameraY)*blend}
 function applyCamera(){const s=CAMERA_SCALE();ctx.translate(canvas.width/2-cameraX*s,canvas.height/2-cameraY*s);ctx.scale(s,s)}
 function drawTrack(){
  const city=currentBiome?currentBiome.kind==='city':track===tracks[3];
