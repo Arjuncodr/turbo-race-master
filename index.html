@@ -135,12 +135,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
     <button class="home-card game-card" type="button" data-game="race"><span>🏁</span><strong>CIRCUIT RACE</strong><small>Race laps, beat the bots and take the podium</small><b>PLAY CIRCUIT RACE →</b></button>
     <button class="home-card game-card" type="button" data-game="endless"><span>⚡</span><strong>ENDLESS DODGE</strong><small>Dodge the spikes and rolling barrels, collect coins, and test your speedy skills as the hazards get faster!</small><b>PLAY ENDLESS DODGE →</b></button>
      <button class="home-card game-card" type="button" data-game="levels"><span>🏆</span><strong>LEVELS</strong><small>Race through a campaign of tracks, beat rivals and unlock each new challenge</small><b>PLAY LEVELS →</b></button>
-    <button class="home-card game-card" type="button" data-game="police"><span>🚓</span><strong>POLICE CHASE</strong><small>Outrun patrol cars trying to box you in.</small><b>ESCAPE THE COPS →</b></button>
-    <button class="home-card game-card" type="button" data-game="drag"><span>🚦</span><strong>DRAG RACING</strong><small>Launch hard, shift your focus and beat the finish line.</small><b>RACE THE STRAIGHT →</b></button>
-    <button class="home-card game-card" type="button" data-game="drift"><span>💨</span><strong>DRIFT CHALLENGE</strong><small>Link smooth slides and build a high score.</small><b>START DRIFTING →</b></button>
-    <button class="home-card game-card" type="button" data-game="bossrush"><span>👑</span><strong>BOSS RUSH</strong><small>Take on three boss racers back-to-back.</small><b>CHALLENGE THE BOSSES →</b></button>
     <button class="home-card game-card" type="button" data-game="survival"><span>❤️</span><strong>SURVIVAL</strong><small>Stay on the circuit and dodge hazards for as long as you can.</small><b>SURVIVE THE TRACK →</b></button>
-    <button class="home-card game-card" type="button" data-game="split"><span>🆚</span><strong>SPLIT-SCREEN</strong><small>Race head-to-head with a friend on one screen.</small><b>CHALLENGE PLAYER 2 →</b></button>
   </div>
 </section>
 <section id="settingsScreen" class="garage-screen" hidden>
@@ -731,6 +726,7 @@ function start(){
  setTimeout(tick,650);
 }
 function openGameSetup(game){
+ if(['police','drag','drift','bossrush','split'].includes(game))return;
  if(game==='play'){enterCity();return;}levelGame=false;championship=game==='championship';bossRush=game==='bossrush';bossRushRound=0;if(championship){championshipRound=0;championshipPoints=0;}raceMode=game;$('mode').value=game==='endless'?'endless':'race';
  $('menu').hidden=false;
  $('homeScreen').hidden=true;
