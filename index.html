@@ -365,6 +365,7 @@ function renderGarage(){
  garage.forEach((car,i)=>{const own=unlocked().includes(i),btn=document.createElement('button');btn.className='garage-car'+(i===selectedCar?' selected':'');btn.disabled=!own&&wallet()<car.cost;btn.innerHTML=`<strong>${car.name} ${i===selectedCar?'✓':''}</strong><small>${own?'Unlocked · Select car':`🔒 ${car.cost.toLocaleString()} coins`}</small>`;btn.addEventListener('click',()=>{if(own){selectedCar=i;renderGarage()}else if(wallet()>=car.cost){const u=unlocked();u.push(i);try{localStorage.setItem('trm_cars',JSON.stringify(u))}catch(e){}selectedCar=i;setWallet(wallet()-car.cost);renderGarage()}});box.appendChild(btn)});
  updateGarageDetails();
 }
+function setGaragePaint(color){customColors[selectedCar]=color;saveGarageStyle();updateGarageDetails();renderGaragePreview3D();}
 function updateGarageDetails(){
  $('garageSideTitle').textContent=garageSide==='blue'?'🔵 BLUE GARAGE SETTINGS':'🔴 REDS GARAGE SETTINGS';
  const car=garage[selectedCar],stats=$('garageStats');if(!stats)return;const level=engineLevels[selectedCar]||0,eff=car.speed*engineFactor(),lines=[['Top speed',Math.round(190*eff)+' km/h',Math.min(100,eff/1.45*100)],['Braking',Math.round(car.braking*100)+'%',car.braking*100],['Nitro power',Math.round(car.boost*100)+'%',Math.min(100,car.boost/1.7*100)],['Nitro duration',(car.nitroDuration||2.4).toFixed(1)+' sec',Math.min(100,(car.nitroDuration||2.4)/3.5*100)],['Engine level',''+level+' / 3',level/3*100]];
