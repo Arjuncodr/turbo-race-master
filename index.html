@@ -575,6 +575,7 @@ function makeThreeCar(color,boss,carData={}){
   if(boss){const ring=new T.Mesh(new T.TorusGeometry(15,.7,6,32),new T.MeshBasicMaterial({color:'#ff3157'}));ring.rotation.x=Math.PI/2;ring.position.y=1;g.add(ring);}
   return g;
  }
+function isTwoPlayerCircuit(){return !endless&&!cityMode&&+$('players').value===2&&cars.filter(c=>c.human).length===2;}
 function renderThreeRace(){
  if(!threeRenderer||!threeScene||!track||!cars.length)return false;
  if(threeBuiltTrack!==track||threeBuiltBiome!==(currentBiome?.kind||null))buildThreeTrack();
@@ -586,9 +587,9 @@ function renderThreeRace(){
   const flash=Math.floor(performance.now()/150)%2,red=m.children.find(o=>o.name==='policeRed'),blue=m.children.find(o=>o.name==='policeBlue');if(red)red.material.emissiveIntensity=flash?2.5:.25;if(blue)blue.material.emissiveIntensity=flash?.25:2.5;
   const bodyPaint=m.children.find(o=>o.material?.name==='carPaint');if(bodyPaint){bodyPaint.material.color.set(c.color);bodyPaint.material.color.multiplyScalar(1-(c.damage||0)/650);}});
  for(let i=cars.length;i<threeCarMeshes.length;i++)threeCarMeshes[i].visible=false;
- if(raceMode==='split'&&cars.length>1){
+ if(isTwoPlayerCircuit()){
   const w=threeRenderer.domElement.width,h=threeRenderer.domElement.height,half=Math.floor(w/2);threeRenderer.setScissorTest(true);
-  for(let i=0;i<2;i++){const focus=cars[i],a=focus.angle,back=125+Math.min(30,Math.abs(focus.speed)*5),target=new T.Vector3(focus.x+Math.cos(a)*22,8,focus.y+Math.sin(a)*22),cam=new T.Vector3(focus.x-Math.cos(a)*back,62,focus.y-Math.sin(a)*back);threeRenderer.setViewport(i*half,0,i===1?w-half:half,h);threeRenderer.setScissor(i*half,0,i===1?w-half:half,h);threeCamera.aspect=(i===1?w-half:half)/h;threeCamera.updateProjectionMatrix();threeCamera.position.lerp(cam,.2);threeCamera.lookAt(target);threeRenderer.render(threeScene,threeCamera);}
+  for(let i=0;i<2;i++){const focus=cars[i],a=focus.angle,back=125+Math.min(30,Math.abs(focus.speed)*5),target=new T.Vector3(focus.x+Math.cos(a)*22,8,focus.y+Math.sin(a)*22),cam=new T.Vector3(focus.x-Math.cos(a)*back,62,focus.y-Math.sin(a)*back);threeRenderer.setViewport(i*half,0,i===1?w-half:half,h);threeRenderer.setScissor(i*half,0,i===1?w-half:half,h);threeCamera.aspect=(i===1?w-half:half)/h;threeCamera.updateProjectionMatrix();threeCamera.position.copy(cam);threeCamera.lookAt(target);threeRenderer.render(threeScene,threeCamera);}
   threeRenderer.setScissorTest(false);threeRenderer.setViewport(0,0,w,h);threeCamera.aspect=w/h;threeCamera.updateProjectionMatrix();
  }else{
   const focus=cars.find(c=>c.human)||cars[0],a=focus.angle,back=125+Math.min(30,Math.abs(focus.speed)*5),target=new T.Vector3(focus.x+Math.cos(a)*22,8,focus.y+Math.sin(a)*22),cam=new T.Vector3(focus.x-Math.cos(a)*back,62,focus.y-Math.sin(a)*back);
@@ -618,7 +619,7 @@ function draw(){
   }
   setThreeD(false);
  }
- if(raceMode==='split'&&cars.length>1){drawSplitScreen();updateRaceHUD();return;}
+ if(isTwoPlayerCircuit()){drawSplitScreen();updateRaceHUD();return;}
  const shake=$('cameraShake')?.checked&&performance.now()<shakeUntil?(Math.random()-.5)*7:0;ctx.save();ctx.translate(shake,shake);drawTrack();drawLevelHazards();cars.forEach(drawCar);drawParticles();drawSpeedLines();if($('racingEffects')?.checked&&running&&!paused){ctx.save();ctx.globalAlpha=.18;ctx.strokeStyle='#ffffff';ctx.lineWidth=2;for(let i=0;i<8;i++){const x=(i*97+performance.now()*.22)%canvas.width;ctx.beginPath();ctx.moveTo(x,canvas.height-18-(i%3)*13);ctx.lineTo(x-24,canvas.height-18-(i%3)*13);ctx.stroke()}ctx.restore()}ctx.restore();
  updateRaceHUD();
 }
