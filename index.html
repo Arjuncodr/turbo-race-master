@@ -372,7 +372,7 @@ function updateGarageDetails(){
  $('garageCarName').textContent=car.name;$('garagePreview').style.color=customColors[selectedCar]||car.color;$('garagePreview').textContent='🏎️';$('garageCarDesc').textContent=car.cost===0?'Your first ride. Ready to race.':car.name+' · '+Math.round(190*eff)+' km/h top speed';
  const levelCosts=[250,450,700],cost=levelCosts[level];$('engineUpgradeInfo').textContent=level>=3?'Maximum engine tune installed.':`Level ${level} installed · Next upgrade: ${cost} coins · +5.5% speed`;
  $('engineUpgradeBtn').disabled=level>=3||wallet()<cost;$('engineUpgradeBtn').textContent=level>=3?'ENGINE MAXED':`UPGRADE ENGINE · ${cost} 🪙`;
- const style=currentStyle();$('bodyKitSelect').value=style.body;$('wheelStyleSelect').value=style.wheels;$('paintFinishSelect').value=style.finish;
+ const style=currentStyle();$('bodyKitSelect').value=style.body;$('wheelStyleSelect').value=style.wheels;$('paintFinishSelect').value=style.finish;document.querySelectorAll('[data-turbo]').forEach(b=>b.classList.toggle('active',b.dataset.turbo===style.turbo));
 }
 function getBest(){try{return +(localStorage.getItem('trm_endless_best')||0)}catch(e){return 0}}
 function getScores(){try{return JSON.parse(localStorage.getItem('trm_endless_scores')||'[]').slice(0,3)}catch(e){return []}}
@@ -599,7 +599,7 @@ function renderThreeRace(){
   threeCamera.position.lerp(cam,.18);threeCamera.lookAt(target);threeRenderer.render(threeScene,threeCamera);
  }
  // Render short-lived 3D smoke and sparks in the scene.
- particles.forEach(p=>{if(!p.mesh){if(p.type==='speedline'){const T=window.THREE,points=[new T.Vector3(0,0,0),new T.Vector3(-p.vx*12,0,-p.vy*12)],geom=new T.BufferGeometry().setFromPoints(points);p.mesh=new T.Line(geom,new T.LineBasicMaterial({color:p.color,transparent:true,opacity:.7}));}else{const material=new T.MeshBasicMaterial({color:p.color,transparent:true,opacity:.6});p.mesh=new T.Mesh(new T.SphereGeometry(p.size*.7,7,6),material);}threeScene.add(p.mesh);}p.mesh.position.set(p.x,Math.max(1,p.size*.2),p.y);if(p.mesh.material)p.mesh.material.opacity=Math.max(0,p.life/p.maxLife)*.65;});
+ particles.forEach(p=>{if(!p.mesh){if(p.type==='speedline'){const T=window.THREE,points=[new T.Vector3(0,0,0),new T.Vector3(-p.vx*12,0,-p.vy*12)],geom=new T.BufferGeometry().setFromPoints(points);p.mesh=new T.Line(geom,new T.LineBasicMaterial({color:p.color,transparent:true,opacity:.7}));}else{const material=new T.MeshBasicMaterial({color:p.color,transparent:true,opacity:.6});p.mesh=new T.Mesh(new T.SphereGeometry(p.size*.7,7,6),material);}threeScene.add(p.mesh);}p.mesh.position.set(p.x,p.type==='smoke'?1.5+(1-p.life/p.maxLife)*10:Math.max(1,p.size*.2),p.y);if(p.mesh.material)p.mesh.material.opacity=Math.max(0,p.life/p.maxLife)*.65;});
  return true;
 }
 $('view3dBtn').classList.add('active');$('view3dBtn').textContent='🎮 3D VIEW: ON';
@@ -617,7 +617,6 @@ function draw(){
  if(threeDEnabled){
   if(!threeRenderer&&window.THREE)initThreeScene();
   if(renderThreeRace()){
-   updateRaceHUD();
    updateRaceHUD();
    return;
   }
@@ -659,14 +658,14 @@ function update(dt){
   }
   const z=control(c),steer=(z.right?1:0)-(z.left?1:0);
   if(raceMode==='drag'){
-   const boost=c.nitroActive?1.7:1;if(z.gas)c.speed=Math.min(4.5*(c.human?garage[selectedCar].speed*(c.engineFactor||1):1)*boost,c.speed+.0034*dt*(c.nitroActive?1.35:1)*(c.human?(c.engineFactor||1):1));else c.speed*=Math.pow(.997,dt);if(z.brake)c.speed=Math.max(0,c.speed-.009*dt);c.angle=0;c.x+=c.speed*dt*.38;if(c.x>=dragFinishX){c.done=true;c.speed=0;}return;
+   const boost=c.nitroActive?1.7:1;if(z.gas)c.speed=Math.min(4.5*(c.human?garage[selectedCar].speed*(c.engineFactor||1):1)*boost,c.speed+.0034*dt*(c.nitroActive?1.35:1)*(c.human?(c.engineFactor||1):1));else c.speed*=Math.pow(.997,dt);if(z.brake)c.speed=Math.max(0,c.speed-.009*dt);c.angle=0;c.x+=c.speed*dt*.38;if($('racingEffects')?.checked&&Math.abs(c.speed)>2.2){c.speedlineClock=(c.speedlineClock||0)+dt;if(c.speedlineClock>125){c.speedlineClock=0;const p=spawnParticle(c.x-25,c.y,'speedline','#d9f3ff',190);p.vx=Math.cos(c.angle)*2.8;p.vy=Math.sin(c.angle)*2.8;}}if(c.x>=dragFinishX){c.done=true;c.speed=0;}return;
   }
   const d=$('difficulty')?.value||'normal',botFactor=d==='easy'?.9:d==='hard'?1.12:1;const boostFactor=c.human&&c.nitroActive?1.65*garage[selectedCar].boost:c.boss?1.22*botFactor:c.human?1:botFactor;
   if(z.gas)c.speed=Math.min(2.65*(c.human?garage[selectedCar].speed*(c.engineFactor||1):1)*boostFactor*(1-(c.damage||0)/500),c.speed+.0019*dt*(c.nitroActive?1.25:1)*(c.human?(c.engineFactor||1):1));else c.speed*=Math.pow(.994,dt);
   if(z.brake)c.speed=Math.max(0,c.speed-.0045*(c.human?garage[selectedCar].braking/.70:1)*dt);
   c.angle+=steer*.0027*(Number($('controlSensitivity')?.value||100)/100)*dt*(.35+Math.min(Math.abs(c.speed)/2.65,1)*.65)*(c.speed>=0?1:-1);
   if(c.human&&steer!==0&&Math.abs(c.speed)>1.05){if(raceMode==='drift'){c.driftScore+=(Math.abs(c.speed)-.85)*dt*.085;driftScore=c.driftScore;}c.smokeClock+=dt;if(c.smokeClock>95){c.smokeClock=0;for(let j=0;j<2;j++)spawnParticle(c.x-Math.cos(c.angle)*19+(j?1:-1)*Math.sin(c.angle)*9,c.y-Math.sin(c.angle)*19-(j?1:-1)*Math.cos(c.angle)*9,'smoke','#aebbc3',760);}}
-  c.speedlineClock=(c.speedlineClock||0)+dt;if($('racingEffects')?.checked&&c.human&&Math.abs(c.speed)>1.85&&c.speedlineClock>120){c.speedlineClock=0;const p=spawnParticle(c.x-Math.cos(c.angle)*28,c.y-Math.sin(c.angle)*28,'speedline','#d9f3ff',200);p.vx=-Math.cos(c.angle)*2.8;p.vy=-Math.sin(c.angle)*2.8;}
+  c.speedlineClock=(c.speedlineClock||0)+dt;if($('racingEffects')?.checked&&c.human&&Math.abs(c.speed)>1.85&&c.speedlineClock>120){c.speedlineClock=0;const p=spawnParticle(c.x-Math.cos(c.angle)*28,c.y-Math.sin(c.angle)*28,'speedline','#d9f3ff',200);p.vx=Math.cos(c.angle)*2.8;p.vy=Math.sin(c.angle)*2.8;}
   c.x+=Math.cos(c.angle)*c.speed*dt;c.y+=Math.sin(c.angle)*c.speed*dt;
   let q=nearest(c);c.damageCooldown=Math.max(0,(c.damageCooldown||0)-dt);
   if(q.d>39){const a=track[q.idx],b=track[(q.idx+1)%track.length],dx=b.x-a.x,dy=b.y-a.y,px=a.x+dx*q.t,py=a.y+dy*q.t,ox=c.x-px,oy=c.y-py,len=Math.hypot(ox,oy)||1;c.x=px+ox/len*39;c.y=py+oy/len*39;c.speed=0;if(c.damageCooldown<=0){c.damage=Math.min(100,(c.damage||0)+8);c.damageCooldown=520;for(let k=0;k<5;k++)spawnParticle(c.x,c.y,'spark','#ffd36b',360);}q=nearest(c);}if(c.damage>40&&Math.random()<.14)spawnParticle(c.x-Math.cos(c.angle)*18,c.y-Math.sin(c.angle)*18,'smoke','#66717b',950);
@@ -714,8 +713,8 @@ function drawCity(){
  cityHubs.filter(h=>!h.secret||cityMap==='city').forEach(h=>{ctx.fillStyle='rgba(255,190,40,.18)';ctx.beginPath();ctx.arc(h.x,h.y,76,0,Math.PI*2);ctx.fill();ctx.strokeStyle=h.secret?'#4fffe1':'#ffcf45';ctx.lineWidth=5;ctx.beginPath();ctx.arc(h.x,h.y,54,0,Math.PI*2);ctx.stroke();ctx.fillStyle=h.secret?'#4fffe1':'#ffcf45';ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.fillText(h.secret?'✦':'🏁',h.x,h.y+8);ctx.font='bold 14px system-ui';ctx.fillText(h.secret?'SECRET LOCATION':h.name,h.x,h.y-67)});
  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);if(underglow!=='off'){const hex=underglow.replace('#','');const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);const glow=ctx.createRadialGradient(0,0,3,0,0,34);glow.addColorStop(0,`rgba(${r},${g},${b},.32)`);glow.addColorStop(.45,`rgba(${r},${g},${b},.15)`);glow.addColorStop(1,`rgba(${r},${g},${b},0)`);ctx.fillStyle=glow;ctx.beginPath();ctx.ellipse(0,0,31,25,0,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#111';ctx.fillRect(-18,-12,12,9);ctx.fillRect(8,-12,12,9);ctx.fillRect(-18,7,12,9);ctx.fillRect(8,7,12,9);ctx.fillStyle=customColors[selectedCar]||'#328cff';ctx.fillRect(-15,-10,30,20);ctx.fillStyle='#b9e5f5';ctx.fillRect(0,-7,9,14);ctx.fillStyle='#fff6c2';ctx.shadowColor='#fff6c2';ctx.shadowBlur=18;ctx.fillRect(12,-6,5,4);ctx.fillRect(12,3,5,4);ctx.shadowBlur=0;ctx.restore();ctx.restore();
  ctx.fillStyle='rgba(5,12,22,.84)';ctx.fillRect(16,16,300,50);ctx.fillStyle='#fff';ctx.font='bold 17px system-ui';ctx.textAlign='left';ctx.fillText(cityMap==='airport'?'✈️ AIRPORT FREE DRIVE':cityMap==='mountain'?'⛰️ MOUNTAIN ROADS':'🌃 NIGHT CITY · FREE DRIVE',28,46);const hub=nearestCityHub();if(hub){ctx.fillStyle='rgba(5,12,22,.9)';ctx.fillRect(235,520,430,55);ctx.fillStyle=hub.secret?'#4fffe1':'#ffcf45';ctx.textAlign='center';ctx.font='bold 18px system-ui';ctx.fillText('PRESS E TO JOIN '+(hub.secret?'SECRET TUNNEL RUN':hub.name),450,554)}
-}function enterCity(){cityMode=true;levelGame=false;championship=false;currentBiome=null;cityReturn=false;cityMap='city';cityPlayer={x:1200,y:900,angle:0,speed:0};$('cityMapBar').hidden=false;endless=false;levelGame=false;championship=false;running=true;paused=false;$('menu').hidden=true;$('homeScreen').hidden=true;$('race').style.display='flex';$('levelCompleteOverlay').hidden=true;$('boostBtn').style.display='none';$('boostBtn2').style.display='none';$('p2info').hidden=true;$('pause').textContent='⏸ Pause';last=performance.now();draw();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}
-function joinCityRace(){const hub=nearestCityHub();if(!hub||!cityMode)return;cityReturnMap=cityMap;cityReturnPlayer={...cityPlayer};cityMode=false;cityReturn=true;$('cityMapBar').hidden=true;$('track').value=String(hub.track);$('mode').value='race';$('players').value='1';$('bots').value='2';$('laps').value='3';start();}
+}function enterCity(){raceMode='race';bossRush=false;cityMode=true;levelGame=false;championship=false;currentBiome=null;cityReturn=false;cityMap='city';cityPlayer={x:1200,y:900,angle:0,speed:0};$('cityMapBar').hidden=false;endless=false;levelGame=false;championship=false;running=true;paused=false;$('menu').hidden=true;$('homeScreen').hidden=true;$('race').style.display='flex';$('levelCompleteOverlay').hidden=true;$('boostBtn').style.display='none';$('boostBtn2').style.display='none';$('p2info').hidden=true;$('pause').textContent='⏸ Pause';last=performance.now();draw();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}
+function joinCityRace(){const hub=nearestCityHub();if(!hub||!cityMode)return;raceMode='race';bossRush=false;championship=false;cityReturnMap=cityMap;cityReturnPlayer={...cityPlayer};cityMode=false;cityReturn=true;$('cityMapBar').hidden=true;$('track').value=String(hub.track);$('mode').value='race';$('players').value='1';$('bots').value='2';$('laps').value='3';start();}
 function finishChampionship(){stopBackgroundMusic();championship=false;$('levelCompleteOverlay').hidden=false;$('levelResultTitle').textContent='🏆 CHAMPIONSHIP WON!';$('levelResultSubtitle').textContent='Three races completed · '+championshipPoints+' championship points earned. You are the champion!';$('nextLevelButton').hidden=true;$('exitCelebrationButton').hidden=false;$('exitCelebrationButton').textContent='RETURN TO HOME';playFinishSound()}
 function start(){
  cityMode=false;if(!levelGame)currentBiome=null;
@@ -735,12 +734,12 @@ function openGameSetup(game){
  $('menu').hidden=false;
  $('homeScreen').hidden=true;
  const race=game!=='endless';if(game==='split')$('players').value='2';else if(game==='police'||game==='drag'||game==='drift'||game==='survival'||game==='bossrush')$('players').value='1';
- if(game==='police')$('bots').value='2';if(game==='bossrush')$('bots').value='3';if(game==='drift'||game==='survival'||game==='split')$('bots').value='0';
+ if(game==='police')$('bots').value='2';if(game==='drag')$('bots').value='1';if(game==='bossrush')$('bots').value='3';if(game==='drift'||game==='survival'||game==='split')$('bots').value='0';
  $('start').textContent=game==='championship'?'🏆 START CHAMPIONSHIP':game==='police'?'🚓 START POLICE CHASE':game==='drag'?'🚦 START DRAG RACE':game==='drift'?'💨 START DRIFT CHALLENGE':game==='bossrush'?'👑 START BOSS RUSH':game==='survival'?'❤️ START SURVIVAL':game==='split'?'🆚 START SPLIT-SCREEN':race?'🏎️ START RACE':'⚡ START ENDLESS DODGE';
  $('players').parentElement.hidden=!race;$('players').disabled=game==='split';
- $('bots').parentElement.hidden=!race;
- $('track').parentElement.hidden=!race;
- $('laps').parentElement.hidden=!race;
+ $('bots').parentElement.hidden=!race||['drift','survival','split','bossrush'].includes(game);
+ $('track').parentElement.hidden=!race||game==='drag';
+ $('laps').parentElement.hidden=!race||['drag','drift','survival'].includes(game);
  $('p2panel').hidden=!race||$('players').value!=='2';
  $('p2controls').hidden=!race||$('players').value!=='2';
  $('soloHint').hidden=!race||$('players').value==='2';
