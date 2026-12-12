@@ -30,6 +30,7 @@ label{display:block;font-size:.9rem}label select{display:block;width:100%;margin
 #race{display:none;gap:12px;flex-direction:column}
 .racebar{display:flex;justify-content:space-between;align-items:center;gap:10px}
 canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;border-radius:12px;touch-action:none}
+#screen3d{background:#263b2c}#screen3d[hidden]{display:none}#view3dBtn.active{background:#087e68;border-color:#a5f4d9;font-weight:900}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .muted{color:#bdcbd5;font-size:.82rem}
@@ -195,8 +196,8 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
 
 <section id="race">
   <div class="racebar"><strong>🏁 TURBO RACE MASTER</strong><span id="status">Racing</span></div>
-  <div id="cityMapBar" class="city-map-bar" hidden><b>🌍 EXPLORE LOCATIONS</b><button type="button" data-city-map="city">🌃 Night City</button><button type="button" data-city-map="airport">✈️ Airport</button><button type="button" data-city-map="mountain">⛰️ Mountain</button></div><canvas id="screen" width="900" height="600" aria-label="Top-down racing track"></canvas><div id="levelCompleteOverlay" class="level-overlay" hidden><div class="level-result"><span class="result-trophy">🏆</span><div><h2 id="levelResultTitle">LEVEL COMPLETED!</h2><p id="levelResultSubtitle"></p><button id="nextLevelButton">GO TO NEXT LEVEL →</button><button id="exitCelebrationButton" hidden>EXIT CELEBRATION</button></div><span class="result-trophy">🏆</span></div></div>
-  <div class="actions"><button id="boostBtn" class="boost-btn">⚡ P1 NITRO (SPACE)</button><button id="boostBtn2" class="boost-btn">⚡ P2 NITRO (ENTER)</button><button id="pause">⏸ Pause</button><button id="restart">↻ Restart</button><button id="back">Main menu</button></div>
+  <div id="cityMapBar" class="city-map-bar" hidden><b>🌍 EXPLORE LOCATIONS</b><button type="button" data-city-map="city">🌃 Night City</button><button type="button" data-city-map="airport">✈️ Airport</button><button type="button" data-city-map="mountain">⛰️ Mountain</button></div><canvas id="screen" width="900" height="600" aria-label="Top-down racing track"></canvas><canvas id="screen3d" width="900" height="600" aria-label="3D racing view" hidden></canvas><div id="levelCompleteOverlay" class="level-overlay" hidden><div class="level-result"><span class="result-trophy">🏆</span><div><h2 id="levelResultTitle">LEVEL COMPLETED!</h2><p id="levelResultSubtitle"></p><button id="nextLevelButton">GO TO NEXT LEVEL →</button><button id="exitCelebrationButton" hidden>EXIT CELEBRATION</button></div><span class="result-trophy">🏆</span></div></div>
+  <div class="actions"><button id="view3dBtn" type="button">🎮 3D VIEW: OFF</button><button id="boostBtn" class="boost-btn">⚡ P1 NITRO (SPACE)</button><button id="boostBtn2" class="boost-btn">⚡ P2 NITRO (ENTER)</button><button id="pause">⏸ Pause</button><button id="restart">↻ Restart</button><button id="back">Main menu</button></div>
   <div class="stats">
     <div class="panel"><b>Player 1</b><div id="p1info" class="muted">Ready</div></div>
     <div class="panel" id="p2info" hidden><b>Player 2</b><div id="p2stats" class="muted">Ready</div></div>
@@ -204,6 +205,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;
   <div class="muted" id="help">P1: Arrow keys · P2: WASD · Complete the required laps to win.</div>
 </section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 (() => {
 'use strict';
@@ -418,6 +420,67 @@ function drawEndless(){
  ctx.fillStyle='#fff';ctx.font='bold 20px system-ui';ctx.fillText('DISTANCE  '+Math.floor(endlessDistance)+' m',24,38);ctx.fillText('BEST  '+getBest()+' m',24,68);ctx.fillText('🪙 COINS  '+coinCount+' (TOTAL '+wallet()+')',24,98);if($('showSpeedometer').checked)ctx.fillText('SPEED  '+Math.round(endlessSpeed*10*garage[selectedCar].speed)+' km/h',24,124);
 }
 function drawLevelHazards(){if(!levelGame)return;ctx.save();applyCamera();levelHazards.forEach(h=>{const a=track[h.segment],b=track[(h.segment+1)%track.length],x=a.x+(b.x-a.x)*h.t,y=a.y+(b.y-a.y)*h.t,ang=Math.atan2(b.y-a.y,b.x-a.x);ctx.save();ctx.translate(x,y);ctx.rotate(ang);if(h.type==='barrel'){ctx.fillStyle='#8a4b22';ctx.beginPath();ctx.ellipse(0,0,22,15,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e0a064';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-10,-12);ctx.lineTo(-10,12);ctx.moveTo(10,-12);ctx.lineTo(10,12);ctx.stroke();}else{ctx.fillStyle='#d62839';ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(-21,18);ctx.lineTo(21,18);ctx.closePath();ctx.fill();ctx.fillStyle='#ff8790';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(-7,9);ctx.lineTo(7,9);ctx.closePath();ctx.fill();}ctx.restore();});ctx.restore();}
+
+let threeDEnabled=false,threeRenderer=null,threeScene=null,threeCamera=null,threeTrackRoot=null,threeCarMeshes=[],threeBuiltTrack=null,threeResizeObserver=null;
+function setThreeD(on){
+ threeDEnabled=!!on;$('view3dBtn').classList.toggle('active',threeDEnabled);$('view3dBtn').textContent=threeDEnabled?'🎮 3D VIEW: ON':'🎮 3D VIEW: OFF';
+ const supported=!!window.THREE;
+ if(threeDEnabled&&!supported){threeDEnabled=false;$('view3dBtn').classList.remove('active');$('view3dBtn').textContent='🎮 3D VIEW: OFF';$('status').textContent='3D library could not load. Check your internet connection.';return;}
+ $('screen').hidden=threeDEnabled;$('screen3d').hidden=!threeDEnabled;
+ if(threeDEnabled){initThreeScene();if(threeRenderer)threeRenderer.setSize(900,600,false);}
+}
+function initThreeScene(){
+ if(threeRenderer)return;
+ const T=window.THREE,view=$('screen3d');
+ try{
+  threeRenderer=new T.WebGLRenderer({canvas:view,antialias:true,alpha:false});threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));threeRenderer.setSize(900,600,false);threeRenderer.shadowMap.enabled=true;threeRenderer.shadowMap.type=T.PCFSoftShadowMap;
+  threeScene=new T.Scene();threeScene.background=new T.Color(currentBiome?.kind==='ice'?'#b9d7e5':currentBiome?.kind==='desert'?'#d8ad70':'#91b7d0');threeScene.fog=new T.Fog(threeScene.background,420,1150);
+  threeCamera=new T.PerspectiveCamera(65,1.5,.1,3000);
+  threeScene.add(new T.HemisphereLight(0xddeeff,0x43533c,2.0));
+  const sun=new T.DirectionalLight(0xffffff,2.2);sun.position.set(-180,280,-120);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);threeScene.add(sun);
+  threeTrackRoot=new T.Group();threeScene.add(threeTrackRoot);threeBuiltTrack=null;buildThreeTrack();
+  if(!threeResizeObserver&&typeof ResizeObserver!=='undefined'){threeResizeObserver=new ResizeObserver(()=>{if(!threeRenderer)return;const r=view.getBoundingClientRect();if(r.width>0&&r.height>0){threeRenderer.setSize(r.width,r.height,false);threeCamera.aspect=r.width/r.height;threeCamera.updateProjectionMatrix();}});threeResizeObserver.observe(view);}
+ }catch(err){threeRenderer=null;threeScene=null;threeCamera=null;$('status').textContent='3D graphics unavailable in this browser.';setThreeD(false);}
+}
+function buildThreeTrack(){
+ if(!threeScene||!threeTrackRoot||!track)return;
+ const T=window.THREE;while(threeTrackRoot.children.length){const o=threeTrackRoot.children.pop();if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}}
+ const kind=currentBiome?.kind||(track===tracks[3]?'city':'green'),ground=kind==='desert'?'#bd965f':kind==='ice'?'#d9edf5':kind==='volcano'?'#44363a':kind==='city'?'#25354a':'#397b49';
+ threeScene.background=new T.Color(kind==='ice'?'#b7d5e5':kind==='desert'?'#e5bd82':kind==='city'?'#8ca6c2':'#91b7d0');threeScene.fog.color.copy(threeScene.background);
+ const floor=new T.Mesh(new T.PlaneGeometry(2200,1700),new T.MeshStandardMaterial({color:ground,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.set(450,-1,300);floor.receiveShadow=true;threeTrackRoot.add(floor);
+ const points=track.map(p=>new T.Vector3(p.x,.4,p.y));const curve=new T.CatmullRomCurve3(points,true,'catmullrom',.12),segments=500,verts=[],uv=[],indices=[];
+ for(let i=0;i<=segments;i++){const t=i/segments,p=curve.getPointAt(t),tan=curve.getTangentAt(t),side=new T.Vector3(tan.z,0,-tan.x).normalize();for(const w of [-39,39]){verts.push(p.x+side.x*w,.45,p.z+side.z*w);uv.push(t,w/78);}if(i<segments){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);}}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
+ const road=new T.Mesh(geo,new T.MeshStandardMaterial({color:'#343a40',roughness:.92,side:T.DoubleSide}));road.receiveShadow=true;threeTrackRoot.add(road);
+ const edgeMat=new T.MeshStandardMaterial({color:'#f4f4f4',roughness:.8}),lineMat=new T.MeshStandardMaterial({color:'#f4d65b',emissive:'#65501a',roughness:.7});
+ for(const sideSign of [-1,1]){const railPts=[];for(let i=0;i<=segments;i+=4){const t=i/segments,p=curve.getPointAt(t),tan=curve.getTangentAt(t),side=new T.Vector3(tan.z,0,-tan.x).normalize();railPts.push(new T.Vector3(p.x+side.x*43,.9,p.z+side.z*43));}const rail=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(railPts),railPts.length*2,2.3,6,false),edgeMat);rail.castShadow=true;threeTrackRoot.add(rail);}
+ const centerPts=[];for(let i=0;i<=segments;i+=2){const p=curve.getPointAt(i/segments);centerPts.push(new T.Vector3(p.x,.58,p.z));}const center=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(centerPts),centerPts.length*2,.65,5,false),lineMat);threeTrackRoot.add(center);
+ const sceneryMat=new T.MeshStandardMaterial({color:kind==='desert'?'#a77b43':kind==='ice'?'#e9f5fa':kind==='city'?'#45566a':kind==='volcano'?'#4c4548':'#174b31',roughness:1});
+ for(let i=0;i<70;i++){const x=((i*173+91)%1900)-500,z=((i*293+47)%1450)-400;if(curve.getPoints(90).every(p=>Math.hypot(p.x-x,p.z-z)>100)){let mesh;if(kind==='city'){mesh=new T.Mesh(new T.BoxGeometry(34+(i%4)*12,35+(i%6)*13,35+(i%3)*12),sceneryMat);mesh.position.set(x,mesh.geometry.parameters.height/2,z);}else{mesh=new T.Mesh(new T.ConeGeometry(kind==='desert'?10:13,kind==='desert'?22:35,6),sceneryMat);mesh.position.set(x,kind==='desert'?11:17.5,z);}mesh.castShadow=true;threeTrackRoot.add(mesh);}}
+ threeBuiltTrack=track;
+}
+function makeThreeCar(color,boss){
+ const T=window.THREE,g=new T.Group(),paint=new T.MeshStandardMaterial({color,metalness:.48,roughness:.3}),dark=new T.MeshStandardMaterial({color:'#111820',roughness:.8}),glass=new T.MeshStandardMaterial({color:'#9dd9f2',metalness:.25,roughness:.16}),wheelMat=new T.MeshStandardMaterial({color:'#090b0e',roughness:.95});
+ const body=new T.Mesh(new T.BoxGeometry(17,4.5,31),paint);body.position.y=5;body.castShadow=true;g.add(body);
+ const nose=new T.Mesh(new T.ConeGeometry(8.3,13,4),paint);nose.rotation.x=Math.PI/2;nose.rotation.z=Math.PI/4;nose.position.set(0,5,20);g.add(nose);
+ const cockpit=new T.Mesh(new T.BoxGeometry(11,5,10),glass);cockpit.position.set(0,9,1);g.add(cockpit);
+ const wing=new T.Mesh(new T.BoxGeometry(23,2,4),dark);wing.position.set(0,7,-14);g.add(wing);
+ for(const x of [-10,10])for(const z of [-10,11]){const w=new T.Mesh(new T.CylinderGeometry(3.8,3.8,3.2,12),wheelMat);w.rotation.z=Math.PI/2;w.position.set(x,3,z);w.castShadow=true;g.add(w);}
+ const glow=new T.PointLight(color,2.2,48);glow.position.set(0,3,0);g.add(glow);
+ if(boss){const ring=new T.Mesh(new T.TorusGeometry(15,.7,6,32),new T.MeshBasicMaterial({color:'#ff3157'}));ring.rotation.x=Math.PI/2;ring.position.y=1;g.add(ring);}
+ return g;
+}
+function renderThreeRace(){
+ if(!threeRenderer||!threeScene||!track||!cars.length)return false;
+ if(threeBuiltTrack!==track)buildThreeTrack();
+ const T=window.THREE;
+ cars.forEach((c,i)=>{if(!threeCarMeshes[i]){const m=makeThreeCar(c.color,c.boss);threeScene.add(m);threeCarMeshes[i]=m;}const m=threeCarMeshes[i];m.visible=true;m.position.set(c.x,1.5,c.y);m.rotation.y=Math.PI/2-c.angle;const light=m.children.find(o=>o.isPointLight);if(light)light.intensity=c.nitroActive?5:2.2;});
+ for(let i=cars.length;i<threeCarMeshes.length;i++)threeCarMeshes[i].visible=false;
+ const focus=cars.find(c=>c.human)||cars[0],a=focus.angle,back=125+Math.min(30,Math.abs(focus.speed)*5),target=new T.Vector3(focus.x+Math.cos(a)*22,8,focus.y+Math.sin(a)*22),cam=new T.Vector3(focus.x-Math.cos(a)*back,62,focus.y-Math.sin(a)*back);
+ threeCamera.position.lerp(cam,.18);threeCamera.lookAt(target);threeRenderer.render(threeScene,threeCamera);return true;
+}
+$('view3dBtn').addEventListener('click',()=>setThreeD(!threeDEnabled));
+
 function draw(){
  if(cityMode){drawCity();return;}
  syncNitroButtons();
