@@ -460,6 +460,15 @@ function buildThreeTrack(){
   const tileCount=14,tileWidth=(roadHalf*2)/tileCount;
   for(let i=0;i<tileCount;i++){const tile=new T.Mesh(new T.BoxGeometry(tileWidth+.12,.35,5.5),new T.MeshStandardMaterial({color:i%2?'#171b20':'#ffffff',roughness:.8}));tile.position.set(-roadHalf+tileWidth*(i+.5),0,0);tile.receiveShadow=true;checkGroup.add(tile);}
   threeTrackRoot.add(checkGroup);
+  // Overhead start/finish gantry: two supports and a high checkered beam spanning the road.
+  const gantry=new T.Group();gantry.position.set(startPoint.x,0,startPoint.z);gantry.rotation.y=Math.atan2(startTangent.x,startTangent.z);
+  const gantryDark=new T.MeshStandardMaterial({color:'#202a35',metalness:.45,roughness:.4});
+  const gantryWhite=new T.MeshStandardMaterial({color:'#f4f6f8',roughness:.55});
+  for(const x of [-34,34]){const post=new T.Mesh(new T.BoxGeometry(3.2,27,3.2),gantryDark);post.position.set(x,13.5,0);post.castShadow=true;gantry.add(post);const foot=new T.Mesh(new T.BoxGeometry(5,1.5,5),gantryWhite);foot.position.set(x,.75,0);gantry.add(foot);}
+  const topBeam=new T.Mesh(new T.BoxGeometry(72,4.5,5),gantryDark);topBeam.position.set(0,27,0);topBeam.castShadow=true;gantry.add(topBeam);
+  const overheadTiles=18,overheadWidth=68/overheadTiles;
+  for(let i=0;i<overheadTiles;i++){const tile=new T.Mesh(new T.BoxGeometry(overheadWidth+.08,3.2,5.15),new T.MeshStandardMaterial({color:i%2?'#171b20':'#ffffff',roughness:.7}));tile.position.set(-34+overheadWidth*(i+.5),27,0);gantry.add(tile);}
+  threeTrackRoot.add(gantry);
   const startMark=new T.Mesh(new T.BoxGeometry(roadHalf*2,.12,.7),new T.MeshBasicMaterial({color:'#f4d65b'}));startMark.position.set(startPoint.x,.72,startPoint.z);startMark.rotation.y=Math.atan2(startTangent.x,startTangent.z);threeTrackRoot.add(startMark);
  const sceneryMat=new T.MeshStandardMaterial({color:kind==='desert'?'#a77b43':kind==='ice'?'#e9f5fa':kind==='city'?'#45566a':kind==='volcano'?'#4c4548':'#174b31',roughness:1});
  for(let i=0;i<70;i++){const x=((i*173+91)%1900)-500,z=((i*293+47)%1450)-400;if(curve.getPoints(90).every(p=>Math.hypot(p.x-x,p.z-z)>100)){let mesh;if(kind==='city'){mesh=new T.Mesh(new T.BoxGeometry(34+(i%4)*12,35+(i%6)*13,35+(i%3)*12),sceneryMat);mesh.position.set(x,mesh.geometry.parameters.height/2,z);}else{mesh=new T.Mesh(new T.ConeGeometry(kind==='desert'?10:13,kind==='desert'?22:35,6),sceneryMat);mesh.position.set(x,kind==='desert'?11:17.5,z);}mesh.castShadow=true;threeTrackRoot.add(mesh);}}
