@@ -657,7 +657,7 @@ function updateRaceHUD(){
  $('p1info').textContent=stats(cars.find(c=>c.human&&c.player===0)||cars[0]);if(cars[1])$('p2stats').textContent=stats(cars.find(c=>c.human&&c.player===1)||cars[1]);
 }
 function draw(){
- if(cityMode){$('view3dBtn').disabled=false;$('view3dBtn').textContent=threeDEnabled?'🎮 3D VIEW: ON':'🎮 3D VIEW: OFF';$('screen').hidden=threeDEnabled;$('screen3d').hidden=!threeDEnabled;if(threeDEnabled&&renderThreeCity())return;drawCity();return;}
+ if(cityMode){$('view3dBtn').disabled=false;$('view3dBtn').textContent=threeDEnabled?'🎮 3D VIEW: ON':'🎮 3D VIEW: OFF';$('screen').hidden=threeDEnabled;$('screen3d').hidden=!threeDEnabled;if(threeDEnabled){try{if(renderThreeCity())return;}catch(err){console.error('3D Play Mode error:',err);threeDEnabled=false;$('screen').hidden=false;$('screen3d').hidden=true;$('view3dBtn').textContent='🎮 3D VIEW: OFF';$('settings3dBtn').textContent='🎮 3D VIEW: OFF';$('settings3dBtn').classList.remove('active');$('status').textContent='3D Play Mode error: '+(err?.message||'graphics error')+' · switched to 2D';}}drawCity();return;}
  syncNitroButtons();if(!endless)updateRaceHUD();
  if(endless){$('view3dBtn').disabled=true;$('view3dBtn').textContent='🎮 3D VIEW: CIRCUIT ONLY';$('screen').hidden=false;$('screen3d').hidden=true;drawEndless();return;}
  $('view3dBtn').disabled=false;$('view3dBtn').textContent=threeDEnabled?'🎮 3D VIEW: ON':'🎮 3D VIEW: OFF';$('screen').hidden=threeDEnabled;$('screen3d').hidden=!threeDEnabled;
