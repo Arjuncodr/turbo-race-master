@@ -30,7 +30,7 @@ label{display:block;font-size:.9rem}label select{display:block;width:100%;margin
 #race{display:none;gap:12px;flex-direction:column}
 .racebar{display:flex;justify-content:space-between;align-items:center;gap:10px}
 canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#327744;border-radius:12px;touch-action:none}canvas[hidden]{display:none}
-#screen3d{background:#263b2c}#screen3d[hidden]{display:none}#view3dBtn.active{background:#087e68;border-color:#a5f4d9;font-weight:900}
+#screen3d{background:#263b2c}#screen3d[hidden]{display:none}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .muted{color:#bdcbd5;font-size:.82rem}
@@ -517,9 +517,12 @@ function drawLevelHazards(){if(!levelGame&&raceMode!=='survival')return;ctx.save
 
 let threeDEnabled=true,threeRenderer=null,threeScene=null,threeCamera=null,threeTrackRoot=null,threeCarMeshes=[],threeHazardMeshes=[],threeBuiltTrack=null,threeBuiltBiome=null,threeBuiltCars=null,threeResizeObserver=null;
 function setThreeD(on){
- threeDEnabled=!!on;$('view3dBtn').classList.toggle('active',threeDEnabled);$('view3dBtn').textContent=threeDEnabled?'🎮 3D VIEW: ON':'🎮 3D VIEW: OFF';$('settings3dBtn').textContent=threeDEnabled?'🎮 3D VIEW: ON':'🎮 3D VIEW: OFF';$('settings3dBtn').classList.toggle('active',threeDEnabled);
+ threeDEnabled=!!on;
+ const toggle=$('settings3dBtn');
+ toggle.textContent=threeDEnabled?'🎮 3D VIEW: ON':'🎮 3D VIEW: OFF';
+ toggle.classList.toggle('active',threeDEnabled);
  const supported=!!window.THREE;
- if(threeDEnabled&&!supported){threeDEnabled=false;$('view3dBtn').classList.remove('active');$('view3dBtn').textContent='🎮 3D VIEW: OFF';$('status').textContent='3D library could not load. Check your internet connection.';return;}
+ if(threeDEnabled&&!supported){threeDEnabled=false;toggle.textContent='🎮 3D VIEW: OFF';toggle.classList.remove('active');$('status').textContent='3D library could not load. Check your internet connection.';return;}
  $('screen').hidden=threeDEnabled;$('screen3d').hidden=!threeDEnabled;
  if(threeDEnabled){initThreeScene();if(threeRenderer)threeRenderer.setSize(900,600,false);}
 }
@@ -638,18 +641,17 @@ function renderThreeRace(){
  particles.forEach(p=>{if(!p.mesh){if(p.type==='speedline'){const T=window.THREE,points=[new T.Vector3(0,0,0),new T.Vector3(-p.vx*12,0,-p.vy*12)],geom=new T.BufferGeometry().setFromPoints(points);p.mesh=new T.Line(geom,new T.LineBasicMaterial({color:p.color,transparent:true,opacity:.7}));}else{const material=new T.MeshBasicMaterial({color:p.color,transparent:true,opacity:.6});p.mesh=new T.Mesh(new T.SphereGeometry(p.size*.7,7,6),material);}threeScene.add(p.mesh);}p.mesh.position.set(p.x,p.type==='smoke'?1.5+(1-p.life/p.maxLife)*10:Math.max(1,p.size*.2),p.y);if(p.mesh.material)p.mesh.material.opacity=Math.max(0,p.life/p.maxLife)*.65;});
  return true;
 }
-$('view3dBtn').classList.add('active');$('view3dBtn').textContent='🎮 3D VIEW: ON';
-$('view3dBtn').addEventListener('click',()=>setThreeD(!threeDEnabled));$('settings3dBtn').addEventListener('click',()=>setThreeD(!threeDEnabled));$('settings3dBtn').textContent=threeDEnabled?'🎮 3D VIEW: ON':'🎮 3D VIEW: OFF';$('settings3dBtn').classList.toggle('active',threeDEnabled);
+$('settings3dBtn').addEventListener('click',()=>setThreeD(!threeDEnabled));$('settings3dBtn').textContent=threeDEnabled?'🎮 3D VIEW: ON':'🎮 3D VIEW: OFF';$('settings3dBtn').classList.toggle('active',threeDEnabled);
 
 function updateRaceHUD(){
  if(!cars.length)return;const stats=c=>{const speed=$('showSpeedometer').checked?' · '+Math.round(Math.abs(c.speed)*190/2.65)+' km/h':'';if(raceMode==='drag')return 'Drag sprint'+speed+' · Nitro '+Math.floor(c.nitro)+'%';if(raceMode==='drift')return 'Drift '+Math.round(c.driftScore||0)+' / 850'+speed+' · Damage '+Math.round(c.damage||0)+'%';if(raceMode==='survival')return '❤️ '+survivalLives+' lives · '+Math.floor(survivalElapsed)+'s / 60s'+speed;if(raceMode==='police')return 'Escape the pursuit cars · Lap '+(c.lap+1)+' / '+$('laps').value+speed;if(raceMode==='bossrush')return 'Boss Rush '+(bossRushRound+1)+' / 3 · Lap '+(c.lap+1)+speed;return 'Lap '+Math.min(c.lap+1,+$('laps').value)+' / '+$('laps').value+speed+' · Nitro '+Math.floor(c.nitro)+'% · Damage '+Math.round(c.damage||0)+'%';};
  $('p1info').textContent=stats(cars.find(c=>c.human&&c.player===0)||cars[0]);if(cars[1])$('p2stats').textContent=stats(cars.find(c=>c.human&&c.player===1)||cars[1]);
 }
 function draw(){
- if(cityMode){$('view3dBtn').disabled=true;$('view3dBtn').textContent='🎮 3D VIEW: CIRCUIT ONLY';$('screen').hidden=false;$('screen3d').hidden=true;drawCity();return;}
+ if(cityMode){$('screen').hidden=false;$('screen3d').hidden=true;drawCity();return;}
  syncNitroButtons();if(!endless)updateRaceHUD();
- if(endless){$('view3dBtn').disabled=true;$('view3dBtn').textContent='🎮 3D VIEW: CIRCUIT ONLY';$('screen').hidden=false;$('screen3d').hidden=true;drawEndless();return;}
- $('view3dBtn').disabled=false;$('view3dBtn').textContent=threeDEnabled?'🎮 3D VIEW: ON':'🎮 3D VIEW: OFF';$('screen').hidden=threeDEnabled;$('screen3d').hidden=!threeDEnabled;
+ if(endless){$('screen').hidden=false;$('screen3d').hidden=true;drawEndless();return;}
+ $('screen').hidden=threeDEnabled;$('screen3d').hidden=!threeDEnabled;
  if(threeDEnabled){
   if(!threeRenderer&&window.THREE)initThreeScene();
   if(renderThreeRace()){
