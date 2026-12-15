@@ -515,7 +515,7 @@ function drawEndless(){
 }
 function drawLevelHazards(){if(!levelGame&&raceMode!=='survival')return;ctx.save();applyCamera();levelHazards.forEach(h=>{const a=track[h.segment],b=track[(h.segment+1)%track.length],x=a.x+(b.x-a.x)*h.t,y=a.y+(b.y-a.y)*h.t,ang=Math.atan2(b.y-a.y,b.x-a.x);ctx.save();ctx.translate(x,y);ctx.rotate(ang);if(h.type==='barrel'){ctx.fillStyle='#8a4b22';ctx.beginPath();ctx.ellipse(0,0,22,15,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e0a064';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-10,-12);ctx.lineTo(-10,12);ctx.moveTo(10,-12);ctx.lineTo(10,12);ctx.stroke();}else{ctx.fillStyle='#d62839';ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(-21,18);ctx.lineTo(21,18);ctx.closePath();ctx.fill();ctx.fillStyle='#ff8790';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(-7,9);ctx.lineTo(7,9);ctx.closePath();ctx.fill();}ctx.restore();});ctx.restore();}
 
-let threeDEnabled=true,threeRenderer=null,threeScene=null,threeCamera=null,threeTrackRoot=null,threeCarMeshes=[],threeHazardMeshes=[],threeBuiltTrack=null,threeBuiltBiome=null,threeBuiltCars=null,threeResizeObserver=null,cityThreeRoot=null,cityThreeCar=null,cityThreeMapBuilt=null;
+let threeDEnabled=true,threeRenderer=null,threeScene=null,threeCamera=null,threeTrackRoot=null,threeCarMeshes=[],threeHazardMeshes=[],threeBuiltTrack=null,threeBuiltBiome=null,threeBuiltCars=null,threeResizeObserver=null;
 function setThreeD(on){
  threeDEnabled=!!on;$('view3dBtn').classList.toggle('active',threeDEnabled);$('view3dBtn').textContent=threeDEnabled?'🎮 3D VIEW: ON':'🎮 3D VIEW: OFF';$('settings3dBtn').textContent=threeDEnabled?'🎮 3D VIEW: ON':'🎮 3D VIEW: OFF';$('settings3dBtn').classList.toggle('active',threeDEnabled);
  const supported=!!window.THREE;
@@ -615,17 +615,6 @@ function makeThreeCar(color,boss,carData={}){
   return g;
  }
 function isTwoPlayerCircuit(){return !endless&&!cityMode&&+$('players').value===2&&cars.filter(c=>c.human).length===2;}
-function renderThreeCity(){
- if(!window.THREE)return false;if(!threeRenderer)initThreeScene();if(!threeRenderer||!threeScene)return false;
- if(!cityThreeRoot||cityThreeMapBuilt!==cityMap){if(cityThreeRoot){threeScene.remove(cityThreeRoot);cityThreeRoot.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(function(m){m.dispose()});else o.material.dispose()}})}cityThreeRoot=new window.THREE.Group();threeScene.add(cityThreeRoot);cityThreeMapBuilt=cityMap;
- const T=window.THREE,ground=new T.Mesh(new T.PlaneGeometry(2400,1800),new T.MeshStandardMaterial({color:cityMap==='airport'?'#53616a':cityMap==='mountain'?'#31583e':'#152c34',roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(1200,-1,900);cityThreeRoot.add(ground);
- const roadMat=new T.MeshStandardMaterial({color:'#303b49',roughness:.95});
- if(cityMap==='city'){for(let x=0;x<2400;x+=400){let road=new T.Mesh(new T.BoxGeometry(150,.3,1800),roadMat);road.position.set(x,.15,900);cityThreeRoot.add(road)}for(let z=0;z<1800;z+=400){let road=new T.Mesh(new T.BoxGeometry(2400,.3,150),roadMat);road.position.set(1200,.16,z);cityThreeRoot.add(road)}for(let x=100;x<2400;x+=200)for(let z=100;z<1800;z+=200){if(x%400===0||z%400===0)continue;let h=90+Math.cos(z+x)*16,b=new T.Mesh(new T.BoxGeometry(125,h,120),new T.MeshStandardMaterial({color:(x+z)%3?'#334958':'#514b57',roughness:.82}));b.position.set(x,h/2,z);cityThreeRoot.add(b)}}
- else if(cityMap==='airport'){let runway=new T.Mesh(new T.BoxGeometry(2240,.5,440),roadMat);runway.position.set(1200,.1,900);cityThreeRoot.add(runway);for(let x=250;x<2200;x+=360){let hangar=new T.Mesh(new T.BoxGeometry(220,55,250),new T.MeshStandardMaterial({color:'#697982'}));hangar.position.set(x,27,385);cityThreeRoot.add(hangar)}}
- else{for(let i=0;i<95;i++){let h=45+(i%5)*22,m=new T.Mesh(new T.ConeGeometry(55,h,5),new T.MeshStandardMaterial({color:i%2?'#244632':'#496c4b'}));m.position.set((i*317)%2400,h/2-3,(i*197)%1800);cityThreeRoot.add(m)}}
- cityHubs.filter(function(h){return !h.secret||cityMap==='city'}).forEach(function(h){let ring=new T.Mesh(new T.TorusGeometry(54,4,8,32),new T.MeshBasicMaterial({color:h.secret?0x4fffe1:0xffcf45}));ring.rotation.x=Math.PI/2;ring.position.set(h.x,2,h.y);cityThreeRoot.add(ring)});cityThreeCar=makeThreeCar(customColors[selectedCar]||'#328cff',false,{style:Object.assign({},currentStyle())});threeScene.add(cityThreeCar);}
- const p=cityPlayer,T=window.THREE,a=p.angle;cityThreeCar.position.set(p.x,1.5,p.y);cityThreeCar.rotation.y=Math.PI/2-a;const target=new T.Vector3(p.x+Math.cos(a)*38,5,p.y+Math.sin(a)*38),cam=new T.Vector3(p.x-Math.cos(a)*205,155,p.y-Math.sin(a)*205);threeCamera.fov=70;threeCamera.position.lerp(cam,.12);threeCamera.lookAt(target);threeCamera.updateProjectionMatrix();threeRenderer.setScissorTest(false);threeRenderer.render(threeScene,threeCamera);return true;
-}
 function renderThreeRace(){
  if(!threeRenderer||!threeScene||!track||!cars.length)return false;
  if(threeBuiltTrack!==track||threeBuiltBiome!==(currentBiome?.kind||null))buildThreeTrack();
@@ -657,7 +646,7 @@ function updateRaceHUD(){
  $('p1info').textContent=stats(cars.find(c=>c.human&&c.player===0)||cars[0]);if(cars[1])$('p2stats').textContent=stats(cars.find(c=>c.human&&c.player===1)||cars[1]);
 }
 function draw(){
- if(cityMode){$('view3dBtn').disabled=false;$('view3dBtn').textContent=threeDEnabled?'🎮 3D VIEW: ON':'🎮 3D VIEW: OFF';$('screen').hidden=threeDEnabled;$('screen3d').hidden=!threeDEnabled;if(threeDEnabled){try{if(renderThreeCity())return;}catch(err){console.error('3D Play Mode error:',err);threeDEnabled=false;$('screen').hidden=false;$('screen3d').hidden=true;$('view3dBtn').textContent='🎮 3D VIEW: OFF';$('settings3dBtn').textContent='🎮 3D VIEW: OFF';$('settings3dBtn').classList.remove('active');$('status').textContent='3D Play Mode error: '+(err?.message||'graphics error')+' · switched to 2D';}}drawCity();return;}
+ if(cityMode){$('view3dBtn').disabled=true;$('view3dBtn').textContent='🎮 3D VIEW: CIRCUIT ONLY';$('screen').hidden=false;$('screen3d').hidden=true;drawCity();return;}
  syncNitroButtons();if(!endless)updateRaceHUD();
  if(endless){$('view3dBtn').disabled=true;$('view3dBtn').textContent='🎮 3D VIEW: CIRCUIT ONLY';$('screen').hidden=false;$('screen3d').hidden=true;drawEndless();return;}
  $('view3dBtn').disabled=false;$('view3dBtn').textContent=threeDEnabled?'🎮 3D VIEW: ON':'🎮 3D VIEW: OFF';$('screen').hidden=threeDEnabled;$('screen3d').hidden=!threeDEnabled;
