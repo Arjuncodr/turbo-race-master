@@ -622,6 +622,7 @@ function isTwoPlayerCircuit(){return !endless&&!cityMode&&+$('players').value===
 function renderThreeRace(){
  if(!threeRenderer||!threeScene||!track||!cars.length)return false;
  if(threeTrackRoot)threeTrackRoot.visible=true;
+ if(threeCityRoot)threeCityRoot.visible=false;
  if(threeBuiltTrack!==track||threeBuiltBiome!==(currentBiome?.kind||null))buildThreeTrack();
  const T=window.THREE;
  if(threeBuiltCars!==cars){threeCarMeshes.forEach(m=>threeScene.remove(m));threeCarMeshes=[];threeBuiltCars=cars;}
@@ -749,6 +750,8 @@ function renderThreeCity(){
  if(!threeRenderer||!threeScene||!window.THREE)return false;
  const T=window.THREE,p=cityPlayer;
  if(threeTrackRoot)threeTrackRoot.visible=false;
+ if(threeCityRoot)threeCityRoot.visible=true;
+ threeCarMeshes.forEach(m=>m.visible=false);threeHazardMeshes.forEach(m=>m.visible=false);
  if(!threeCityRoot){threeCityRoot=new T.Group();threeScene.add(threeCityRoot);}
  if(threeCityMapBuilt!==cityMap){
   while(threeCityRoot.children.length)threeCityRoot.remove(threeCityRoot.children[threeCityRoot.children.length-1]);
