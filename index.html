@@ -527,13 +527,13 @@ function initThreeScene(){
  if(threeRenderer)return;
  const T=window.THREE,view=$('screen3d');
  try{
-  threeRenderer=new T.WebGLRenderer({canvas:view,antialias:true,alpha:false});threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));threeRenderer.setSize(900,600,false);threeRenderer.shadowMap.enabled=true;threeRenderer.shadowMap.type=T.PCFSoftShadowMap;
+  threeRenderer=new T.WebGLRenderer({canvas:view,antialias:true,alpha:false,powerPreference:'high-performance'});threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<700?1.25:1.5));threeRenderer.setSize(900,600,false);threeRenderer.shadowMap.enabled=false;
   threeScene=new T.Scene();threeScene.background=new T.Color(currentBiome?.kind==='ice'?'#b9d7e5':currentBiome?.kind==='desert'?'#d8ad70':'#91b7d0');threeScene.fog=new T.Fog(threeScene.background,420,1150);
   threeCamera=new T.PerspectiveCamera(65,1.5,.1,3000);
   threeScene.add(new T.HemisphereLight(0xddeeff,0x43533c,2.0));
-  const sun=new T.DirectionalLight(0xffffff,2.2);sun.position.set(-180,280,-120);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);threeScene.add(sun);
+  const sun=new T.DirectionalLight(0xffffff,2.2);sun.position.set(-180,280,-120);threeScene.add(sun);
   threeTrackRoot=new T.Group();threeScene.add(threeTrackRoot);threeBuiltTrack=null;buildThreeTrack();
-  if(!threeResizeObserver&&typeof ResizeObserver!=='undefined'){threeResizeObserver=new ResizeObserver(()=>{if(!threeRenderer)return;const r=view.getBoundingClientRect();if(r.width>0&&r.height>0){threeRenderer.setSize(r.width,r.height,false);threeCamera.aspect=r.width/r.height;threeCamera.updateProjectionMatrix();}});threeResizeObserver.observe(view);}
+  if(!threeResizeObserver&&typeof ResizeObserver!=='undefined'){threeResizeObserver=new ResizeObserver(()=>{if(!threeRenderer)return;const r=view.getBoundingClientRect();if(r.width>0&&r.height>0){threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.innerWidth<700?1.25:1.5));threeRenderer.setSize(r.width,r.height,false);threeCamera.aspect=r.width/r.height;threeCamera.updateProjectionMatrix();}});threeResizeObserver.observe(view);}
  }catch(err){threeRenderer=null;threeScene=null;threeCamera=null;$('status').textContent='3D graphics unavailable in this browser.';setThreeD(false);}
 }
 function buildThreeTrack(){
@@ -542,7 +542,7 @@ function buildThreeTrack(){
  const kind=currentBiome?.kind||(track===tracks[3]?'city':'green'),ground=kind==='desert'?'#bd965f':kind==='ice'?'#d9edf5':kind==='volcano'?'#44363a':kind==='city'?'#25354a':'#397b49';
  threeScene.background=new T.Color(kind==='ice'?'#b7d5e5':kind==='desert'?'#e5bd82':kind==='city'?'#8ca6c2':'#91b7d0');threeScene.fog.color.copy(threeScene.background);
  const floor=new T.Mesh(new T.PlaneGeometry(2200,1700),new T.MeshStandardMaterial({color:ground,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.set(450,-1,300);floor.receiveShadow=true;threeTrackRoot.add(floor);
- const points=track.map(p=>new T.Vector3(p.x,.4,p.y));const curve=new T.CatmullRomCurve3(points,true,'catmullrom',.12),segments=700,roadHalf=27,verts=[],uv=[],indices=[];
+ const points=track.map(p=>new T.Vector3(p.x,.4,p.y));const curve=new T.CatmullRomCurve3(points,true,'catmullrom',.12),segments=520,roadHalf=27,verts=[],uv=[],indices=[];
  for(let i=0;i<=segments;i++){const t=i/segments,p=curve.getPointAt(t),tan=curve.getTangentAt(t),side=new T.Vector3(tan.z,0,-tan.x).normalize();for(const w of [-roadHalf,roadHalf]){verts.push(p.x+side.x*w,.45,p.z+side.z*w);uv.push(t,w/(roadHalf*2));}if(i<segments){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2);}}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
  const road=new T.Mesh(geo,new T.MeshStandardMaterial({color:'#343a40',roughness:.92,side:T.DoubleSide}));road.receiveShadow=true;threeTrackRoot.add(road);
