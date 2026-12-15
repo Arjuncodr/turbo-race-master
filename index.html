@@ -765,7 +765,11 @@ function renderThreeCity(){
   }else if(cityMap==='mountain'){
    for(let i=0;i<70;i++){const x=(i*317)%2350+25,z=(i*197)%1750+25;const m=new T.Mesh(new T.ConeGeometry(48+(i%4)*12,100+(i%5)*28,5),mat(i%2?'#244632':'#496c4b'));m.position.set(x,55,z);threeCityRoot.add(m);}
    const points=[new T.Vector3(100,1,1500),new T.Vector3(700,1,1450),new T.Vector3(350,1,1100),new T.Vector3(900,1,950),new T.Vector3(1450,1,800),new T.Vector3(700,1,520),new T.Vector3(1350,1,400),new T.Vector3(1800,1,320),new T.Vector3(2300,1,160)];
-   const curve=new T.CatmullRomCurve3(points);const road=new T.Mesh(new T.TubeGeometry(curve,180,82,8,false),mat('#59616a'));road.position.y=2;threeCityRoot.add(road);
+   const curve=new T.CatmullRomCurve3(points),roadPoints=curve.getPoints(220),roadVertices=[],roadIndices=[];
+   roadPoints.forEach((pt,i)=>{const tangent=curve.getTangentAt(i/(roadPoints.length-1));const side=new T.Vector3(-tangent.z,0,tangent.x).normalize();roadVertices.push(pt.x-side.x*86,.35,pt.z-side.z*86,pt.x+side.x*86,.35,pt.z+side.z*86);if(i<roadPoints.length-1){const a=i*2;roadIndices.push(a,a+1,a+2,a+1,a+3,a+2);}});
+   const roadGeometry=new T.BufferGeometry();roadGeometry.setAttribute('position',new T.Float32BufferAttribute(roadVertices,3));roadGeometry.setIndex(roadIndices);roadGeometry.computeVertexNormals();threeCityRoot.add(new T.Mesh(roadGeometry,mat('#59616a')));
+   const edgeMaterial=new T.LineBasicMaterial({color:'#d8cda5'});for(const sign of [-1,1]){const edgeVertices=[];roadPoints.forEach((pt,i)=>{const tangent=curve.getTangentAt(i/(roadPoints.length-1));const side=new T.Vector3(-tangent.z,0,tangent.x).normalize();edgeVertices.push(pt.x+side.x*86*sign,.5,pt.z+side.z*86*sign);});const edgeGeo=new T.BufferGeometry();edgeGeo.setAttribute('position',new T.Float32BufferAttribute(edgeVertices,3));threeCityRoot.add(new T.Line(edgeGeo,edgeMaterial));}
+   const dashMaterial=mat('#e8dfbd',.8);for(let i=5;i<roadPoints.length-5;i+=12){const pt=roadPoints[i],t=curve.getTangentAt(i/(roadPoints.length-1));const dash=new T.Mesh(new T.BoxGeometry(5,.12,18),dashMaterial);dash.position.set(pt.x,.48,pt.z);dash.rotation.y=Math.atan2(t.x,t.z);threeCityRoot.add(dash);}
   }else{
    for(let x=0;x<2400;x+=400)addBox(x-75,0,900,150,2,1800,'#303b49');
    for(let z=0;z<1800;z+=400)addBox(1200,0,z-75,2400,2,150,'#303b49');
